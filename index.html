@@ -1,0 +1,1030 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NFL 32 Team Trivia - Control</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Graduate&display=block" rel="stylesheet">
+<link rel="stylesheet" href="t32.css?v=1">
+<style>
+  :root { --navy:#0b3f78; --navy2:#082d57; --sky:#19b2ec; --bg:#e9ebee; --card:#fff; --line:#cfd5dc; --ink:#14202c; --mut:#66727f; --ok:#1d8a4a; --bad:#c8242c; --warn:#b7791f; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; }
+  body { font:14px/1.35 'Barlow', system-ui, sans-serif; color:var(--ink); background:var(--bg); display:grid; grid-template-rows:auto 1fr; }
+  button, input, select, textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; border:1px solid #aab4bf; background:#f7f8f9; padding:5px 10px; border-radius:3px; }
+  button:hover { background:#fff; border-color:var(--navy); }
+  button.pri { background:var(--navy); color:#fff; border-color:var(--navy2); font-weight:600; }
+  button.pri:hover { background:#0e4c90; }
+  button.go { background:var(--ok); color:#fff; border-color:#156b39; font-weight:600; }
+  button.no { background:var(--bad); color:#fff; border-color:#8f1a20; font-weight:600; }
+  button.on { background:var(--sky); color:#062440; border-color:#0f8cbb; font-weight:700; }
+  button:disabled { opacity:.45; cursor:default; }
+  input[type=text], input[type=number], input:not([type]), select, textarea { border:1px solid #aab4bf; border-radius:3px; padding:4px 7px; background:#fff; }
+  input[type=number] { width:70px; }
+  h3 { font:400 15px/1 'Graduate', serif; letter-spacing:.04em; color:var(--navy); margin:14px 0 8px; text-transform:uppercase; }
+  h3:first-child { margin-top:2px; }
+  a { color:#0b5cad; }
+  .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .mut { color:var(--mut); font-size:12.5px; }
+  .warn { color:var(--warn); } .bad { color:var(--bad); } .ok { color:var(--ok); }
+  /* top bar */
+  #top { display:flex; align-items:center; gap:14px; padding:6px 12px; background:var(--navy2); color:#fff; border-bottom:4px solid var(--sky); flex-wrap:wrap; }
+  #top img { width:40px; height:40px; }
+  #top .ttl { font:800 24px/1 'Barlow Condensed'; letter-spacing:.02em; text-transform:uppercase; }
+  #top label { font-size:12.5px; color:#bcd3ea; display:flex; gap:5px; align-items:center; }
+  #top input, #top select { padding:2px 6px; }
+  #status { font-size:12.5px; padding:3px 8px; border-radius:3px; background:#244a72; }
+  #status.ok { background:#1d6b40; } #status.bad { background:#9a1d23; }
+  #top button { padding:3px 9px; }
+  /* main grid */
+  #main { display:grid; grid-template-columns:262px 1fr 560px; min-height:0; }
+  #left, #mid, #right { overflow:auto; min-height:0; }
+  #left { background:#dde1e6; border-right:1px solid var(--line); padding:8px; }
+  #mid { padding:10px 14px 40px; }
+  #right { border-left:1px solid var(--line); background:#f4f5f7; padding:10px; }
+  /* team list */
+  .tl { display:flex; flex-direction:column; gap:3px; }
+  .tm { display:grid; grid-template-columns:28px 32px 1fr auto; align-items:center; gap:6px; background:#fff; border:1px solid var(--line); border-left:5px solid var(--c1); padding:2px 6px 2px 4px; cursor:pointer; min-height:36px; user-select:none; }
+  .tm img { width:30px; height:30px; object-fit:contain; }
+  .tm .n { font:700 16px/1 'Barlow Condensed'; text-transform:uppercase; }
+  .tm .r { font-size:11.5px; color:var(--mut); display:block; font-family:'Barlow'; text-transform:none; font-weight:500; }
+  .tm .ix { font-size:11px; color:var(--mut); text-align:right; }
+  .tm .st { font:700 13px/1 'Barlow Condensed'; padding:3px 6px; border-radius:2px; white-space:nowrap; }
+  .tm.act { outline:3px solid var(--sky); outline-offset:-1px; background:#eaf7fd; }
+  .tm.out { opacity:.5; }
+  .tm.out .n { text-decoration:line-through; }
+  .st.safe { background:#d7f0e0; color:#155c33; } .st.in { background:#e4eefa; color:#0b3f78; } .st.out { background:#f6d9da; color:#8f1a20; } .st.wait { color:#8a96a2; } .st.bubble { background:#fdf0d5; color:#7a5310; }
+  .tm.drag { opacity:.3; }
+  /* tabs */
+  #tabs { display:flex; gap:2px; border-bottom:3px solid var(--navy); margin-bottom:10px; flex-wrap:wrap; }
+  #tabs button { border-radius:3px 3px 0 0; border-bottom:0; background:#d3d8de; font:700 15px/1 'Barlow Condensed'; text-transform:uppercase; padding:8px 12px; letter-spacing:.03em; }
+  #tabs button.sel { background:var(--navy); color:#fff; }
+  .pane { display:none; } .pane.sel { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); padding:10px 12px; margin-bottom:10px; }
+  .big-q { font:800 26px/1.1 'Barlow Condensed'; text-transform:uppercase; }
+  .tbl { width:100%; border-collapse:collapse; }
+  .tbl td, .tbl th { padding:3px 6px; border-bottom:1px solid #e3e6ea; text-align:left; vertical-align:middle; }
+  .tbl th { font-size:12px; color:var(--mut); font-weight:600; }
+  .tbl tr.clk { cursor:pointer; } .tbl tr.clk:hover { background:#eef6fc; }
+  .tbl tr.taken { color:#9aa5b1; } .tbl tr.taken td.nm { text-decoration:line-through; }
+  .tbl tr.tgt { background:#fff4cf; font-weight:700; }
+  .tbl img.lg { width:20px; height:20px; object-fit:contain; vertical-align:middle; }
+  .list { max-height:520px; overflow:auto; border:1px solid var(--line); }
+  .pill { display:inline-block; font:700 12px/1 'Barlow Condensed'; padding:3px 6px; border-radius:2px; background:#e4eefa; color:var(--navy); text-transform:uppercase; }
+  .pill.p { background:#d7f0e0; color:#155c33; } .pill.f { background:#eceff2; color:#8a96a2; } .pill.u { background:#fdf0d5; color:#7a5310; }
+  .srch { width:100%; font-size:17px !important; padding:7px 10px !important; }
+  .sugg { border:1px solid var(--line); border-top:0; background:#fff; max-height:260px; overflow:auto; }
+  .sugg div { padding:5px 10px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; }
+  .sugg div:hover, .sugg div.hi { background:#eaf7fd; }
+  .onclock { display:flex; align-items:center; gap:10px; padding:8px 10px; background:var(--navy); color:#fff; margin-bottom:8px; }
+  .onclock img { width:44px; height:44px; object-fit:contain; background:#fff; padding:2px; }
+  .onclock .t { font:800 26px/1 'Barlow Condensed'; text-transform:uppercase; }
+  .onclock .s { font-size:12.5px; color:#bcd3ea; }
+  .kbd { font:600 11px/1 ui-monospace, monospace; border:1px solid #aab4bf; border-bottom-width:2px; padding:1px 4px; border-radius:3px; background:#fff; }
+  .ans { font:800 30px/1.1 'Barlow Condensed'; text-transform:uppercase; color:var(--navy2); }
+  /* preview */
+  #pvBox { position:relative; width:100%; aspect-ratio:16/9; background:#47604f; overflow:hidden; border:1px solid #9aa5b1; }
+  #pvHost { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; }
+  #log { font-size:12px; color:var(--mut); max-height:220px; overflow:auto; margin-top:6px; }
+  #log div { padding:2px 0; border-bottom:1px dotted #d5dae0; }
+  #flash { position:fixed; right:16px; bottom:16px; background:var(--navy2); color:#fff; padding:10px 14px; border-left:5px solid var(--sky); max-width:440px; display:none; z-index:9; }
+  #flash.warn { border-left-color:#ffc72c; } #flash.bad { border-left-color:var(--bad); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .slots td input[type=number] { width:62px; }
+  .slots td select { max-width:150px; }
+  .seasons { font-size:12.5px; columns:2; }
+  .seasons div { break-inside:avoid; padding:1px 0; }
+  .chk { display:flex; gap:4px; flex-wrap:wrap; }
+  .chk label { border:1px solid var(--line); padding:2px 6px; background:#fff; font-size:12.5px; cursor:pointer; }
+  .chk input { margin:0 3px 0 0; vertical-align:-1px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <img src="logos/JMF.png" alt="">
+  <div class="ttl">NFL 32 Team Trivia</div>
+  <label>Room <input id="room" size="10"></label>
+  <span id="status">not sent yet</span>
+  <button id="copyUrl" title="Copy the OBS browser-source URL (1920x1080)">Copy display URL</button>
+  <button id="openDisp">Open display</button>
+  <span style="flex:1"></span>
+  <label>Ticker <select id="tkMode"><option value="off">off</option><option value="safe">Safe</option><option value="out">Eliminated</option><option value="all">Everyone</option><option value="scores">Round scores</option></select></label>
+  <label>Graphics x <input id="layX" type="number" step="10"></label>
+  <label>up <input id="layB" type="number" step="10"></label>
+  <label>size % <input id="layS" type="number" step="5"></label>
+  <button id="clearAir" title="Esc">Clear lower third</button>
+  <button id="undo" title="Ctrl/Cmd+Z">Undo</button>
+</div>
+<div id="main">
+  <div id="left">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="leftTtl">Lineup</b><span class="mut" id="leftSub"></span></div>
+    <div class="tl" id="teamList"></div>
+    <div class="row" style="margin-top:8px"><button id="shuffle">Shuffle order</button><button id="az">A-Z</button></div>
+    <div class="mut" style="margin-top:4px">Click a team to put it on the clock. Drag to reorder.</div>
+  </div>
+
+  <div id="mid">
+    <div id="tabs">
+      <button data-tab="pp">1 &middot; Pinpoint</button><button data-tab="dr">Stat Draft</button><button data-tab="tt">Triple Threat</button>
+      <button data-tab="fd">Family Feud</button><button data-tab="rr">Roster Roulette</button><button data-tab="rc">Football Recall</button><button data-tab="setup">Teams &amp; setup</button>
+    </div>
+
+    <!-- ===================== PINPOINT ===================== -->
+    <div class="pane" data-pane="pp">
+      <div class="card" id="ppNoList">
+        <h3>Load the pinpoint list</h3>
+        <div class="row"><select id="trvKind"><option value="fpd">Jomboy Trivia - Football Pinpoint (Top 100)</option><option value="fpm">Jomboy Trivia - Mini (Top 10)</option></select>
+          <select id="trvDate" style="min-width:300px"></select><button id="trvRefresh">Refresh</button><button class="pri" id="trvLoad">Load this list</button></div>
+        <div class="mut" style="margin:4px 0 10px">Lists are rebuilt from the same stats and settings jomboytrivia.com uses, so ranks match the website. Where ESPN's official numbers differ, the list shows the corrected total in yellow and that's the number that goes on air.</div>
+        <details><summary>Or build one</summary>
+          <div class="row" style="margin-top:6px"><select id="bStat"></select> from <input id="bY0" type="number"> to <input id="bY1" type="number">
+            <span class="chk" id="bPos"><label><input type="checkbox" value="0">QB</label><label><input type="checkbox" value="1">RB</label><label><input type="checkbox" value="2">WR</label><label><input type="checkbox" value="3">TE</label></span>
+            Top <input id="bSize" type="number" value="100"> <button class="pri" id="bGo">Build</button></div>
+        </details>
+      </div>
+      <div id="ppGame" style="display:none">
+        <div class="card">
+          <div class="row" style="justify-content:space-between"><div><div class="mut" id="ppSrc"></div><div class="big-q" id="ppTitle"></div></div>
+            <div class="row"><label>Keep top <input id="ppKeep" type="number" min="1" max="31"></label><button id="ppNewList">Change list</button></div></div>
+        </div>
+        <div class="grid2">
+          <div>
+            <div class="onclock" id="ppClock"></div>
+            <div class="card">
+              <h3>Their pick</h3>
+              <input class="srch" id="ppSearch" placeholder="Type the name they say, Enter to pick">
+              <div class="sugg" id="ppSugg"></div>
+              <div class="row" style="margin-top:8px"><button class="pri" id="ppReveal">Reveal rank <span class="kbd">Space</span></button><button id="ppUpNext">Show "on the clock"</button><button id="ppRepick">Clear this team's pick</button></div>
+              <div class="row" style="margin-top:8px"><label><input type="checkbox" id="ppAutoElim"> Pop "Eliminated" automatically on reveal</label> <label>for <input id="ppPopSec" type="number" min="1" max="15" style="width:50px"> s</label></div>
+              <div id="ppPickInfo" class="mut" style="margin-top:8px"></div>
+            </div>
+            <div class="card"><h3>Standings</h3><div id="ppStand"></div>
+              <div class="row" style="margin-top:8px"><button id="ppLock" class="no">Lock round: mark eliminated teams out</button></div></div>
+          </div>
+          <div class="card"><h3>The list <span class="mut" id="ppListCount"></span></h3><input id="ppFilter" placeholder="filter" style="width:100%;margin-bottom:6px"><div class="list" id="ppList" style="max-height:760px"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== STAT DRAFT ===================== -->
+    <div class="pane" data-pane="dr">
+      <div class="grid2">
+        <div>
+          <div class="onclock" id="drClock"></div>
+          <div class="card">
+            <h3>Slot</h3><div class="row" id="drSlots"></div>
+            <div class="big-q" id="drStatQ" style="margin-top:8px"></div>
+            <div class="mut" id="drStatNote"></div>
+            <h3>Their player</h3>
+            <input class="srch" id="drSearch" placeholder="Type the player, Enter to look up">
+            <div class="sugg" id="drSugg"></div>
+            <div id="drResult" style="margin-top:8px"></div>
+          </div>
+          <div class="card"><h3>On air</h3>
+            <div class="row"><button id="drShowStat">Show stat prompt</button><button id="drShowBoard">Show this team's board</button><button id="drShowBest">Show best board</button></div></div>
+        </div>
+        <div>
+          <div class="card"><h3>Draft scores</h3><div id="drScores"></div></div>
+          <div class="card"><h3>Best board</h3><div id="drBest" class="mut">-</div></div>
+        </div>
+      </div>
+      <div class="card"><h3>Cheat sheet (edit the slots)</h3><table class="tbl slots" id="drSlotTbl"></table>
+        <div class="mut" style="margin-top:6px">Counts are computed from season lines. Completion % and yards per carry use one decimal the way PFR shows them (62.99% shows as 63.0). Games started, AV and YAC aren't in the dataset; for those you type the count after checking the PFR link.</div>
+        <div class="row" style="margin-top:6px"><label><input type="checkbox" id="drUnique"> A player can only be drafted once</label><button id="drReset" class="no">Reset draft</button></div></div>
+    </div>
+
+    <!-- ===================== TRIPLE THREAT ===================== -->
+    <div class="pane" data-pane="tt">
+      <div class="grid2">
+        <div>
+          <div class="card"><h3>Spin</h3>
+            <div class="row"><button class="pri" id="ttSpin" style="font-size:18px;padding:8px 18px">SPIN ALL THREE</button><button id="ttShowReels">Show wheels</button></div>
+            <div class="row" style="margin-top:8px">or set it: <select id="ttFStat"></select><select id="ttFYear"></select><select id="ttFNum"></select><button id="ttSet">Set</button></div>
+            <div id="ttNow" class="big-q" style="margin-top:10px"></div>
+          </div>
+          <div class="onclock" id="ttClock"></div>
+          <div class="card"><h3>Their player</h3>
+            <input class="srch" id="ttSearch" placeholder="Type the player, Enter to score">
+            <div class="sugg" id="ttSugg"></div><div id="ttPickInfo" style="margin-top:8px"></div></div>
+          <div class="card"><h3>Scores (lowest wins)</h3><div id="ttScores"></div></div>
+        </div>
+        <div>
+          <div class="card"><h3>Leaderboard for this spin <span class="mut" id="ttBoardSrc"></span></h3><div class="list" id="ttBoard" style="max-height:640px"></div></div>
+          <div class="card"><h3>Wheels</h3>
+            <div class="mut">Stats</div><div class="chk" id="ttStats"></div>
+            <div class="row" style="margin-top:6px">Years <input id="ttY0" type="number"> to <input id="ttY1" type="number"> &nbsp; Numbers <input id="ttN0" type="number"> to <input id="ttN1" type="number"></div>
+            <div class="row" style="margin-top:6px">Player not on that year's list counts as <input id="ttPen" type="number"> spots off</div>
+            <div class="row" style="margin-top:6px"><button id="ttReset" class="no">Reset scores</button></div>
+            <div class="mut" style="margin-top:6px">Season lines from 1984 on are checked against ESPN's official stats; earlier seasons are jomboytrivia data only.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== FAMILY FEUD ===================== -->
+    <div class="pane" data-pane="fd">
+      <div class="grid2">
+        <div>
+          <div class="card"><h3>Survey</h3>
+            <input id="fdQ" placeholder="Question" style="width:100%;margin-bottom:6px">
+            <textarea id="fdA" rows="8" style="width:100%" placeholder="One answer per line:  answer | points"></textarea>
+            <div class="row" style="margin-top:6px"><button class="pri" id="fdLoad">Load board</button><span class="mut">Up to 8 answers, sorted by points.</span></div></div>
+          <div class="card"><h3>Teams</h3><div class="row">Left <select id="fdTA"></select> Right <select id="fdTB"></select></div></div>
+        </div>
+        <div>
+          <div class="card"><h3>Board</h3><div class="big-q" id="fdQShow"></div><div id="fdBoard" style="margin-top:6px"></div>
+            <div class="row" style="margin-top:8px"><button class="no" id="fdStrike">Strike <span class="kbd">X</span></button><button id="fdClearX">Clear strikes</button><button id="fdTurn">Switch control</button></div>
+            <div class="row" style="margin-top:8px"><button class="go" id="fdAwA">Bank to left</button><button class="go" id="fdAwB">Bank to right</button><button id="fdShow">Show board</button></div>
+            <div class="row" style="margin-top:8px">Scores: <span id="fdScores"></span> <button id="fdScoreReset">Reset scores</button></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== ROSTER ROULETTE ===================== -->
+    <div class="pane" data-pane="rr">
+      <div class="grid2">
+        <div>
+          <div class="card"><h3>Spin</h3>
+            <div class="row"><button class="pri" id="rrSpin" style="font-size:18px;padding:8px 18px">SPIN</button><button id="rrShowReels">Show wheels</button>
+              <label>Seasons <input id="rrY0" type="number"> to <input id="rrY1" type="number"></label></div>
+            <div class="row" style="margin-top:6px">or set it: <select id="rrFTeam"></select><input id="rrFYear" type="number"><button id="rrSet">Set</button></div>
+            <div class="big-q" id="rrNow" style="margin-top:8px"></div></div>
+          <div class="onclock" id="rrClock"></div>
+          <div class="card"><h3>Their player</h3>
+            <input class="srch" id="rrSearch" placeholder="Type the player, Enter to check">
+            <div class="sugg" id="rrSugg"></div><div id="rrPickInfo" style="margin-top:8px"></div>
+            <div class="row" style="margin-top:6px"><button class="go" id="rrYes">Mark correct</button><button class="no" id="rrNo">Mark wrong</button><span class="mut">for defense / O-line / anyone the list can't check</span></div></div>
+          <div class="card"><h3>Scores</h3><div id="rrScores"></div></div>
+        </div>
+        <div class="card"><h3>Roster on file <span class="mut" id="rrRosterSrc"></span></h3><div class="list" id="rrRoster" style="max-height:760px"></div></div>
+      </div>
+    </div>
+
+    <!-- ===================== FOOTBALL RECALL ===================== -->
+    <div class="pane" data-pane="rc">
+      <div class="grid2">
+        <div>
+          <div class="card"><h3>Setup</h3>
+            <div class="row"><select id="rcList"><option value="mvp">AP NFL MVP</option><option value="sb">Super Bowl champions</option><option value="sbmvp">Super Bowl MVP</option><option value="pick1">No. 1 overall pick</option></select>
+              start at <select id="rcStart"></select></div>
+            <div class="row" style="margin-top:6px">Left <select id="rcA"></select> Right <select id="rcB"></select> <button class="pri" id="rcGo">Start</button></div>
+            <div class="mut" id="rcSrc" style="margin-top:6px"></div></div>
+          <div class="card"><h3>Now</h3>
+            <div id="rcNow"></div>
+            <div class="row" style="margin-top:8px"><button class="go" id="rcYes" style="font-size:17px">Correct <span class="kbd">C</span></button><button class="no" id="rcNo" style="font-size:17px">Wrong <span class="kbd">W</span></button><button id="rcShow">Show strip</button></div></div>
+        </div>
+        <div class="card"><h3>Answer key</h3><div class="list" id="rcKey" style="max-height:700px"></div></div>
+      </div>
+    </div>
+
+    <!-- ===================== SETUP ===================== -->
+    <div class="pane" data-pane="setup">
+      <div class="card"><h3>Teams</h3>
+        <div class="mut">Contestant name shows on the lower third next to the team. "Label" replaces the team nickname on air if you want a fanbase name.</div>
+        <table class="tbl" id="setupTbl"></table>
+        <div class="row" style="margin-top:8px"><button id="allIn">Everyone back in</button></div></div>
+      <div class="card"><h3>Show</h3>
+        <div class="row"><button id="popAlive">Pop "Still alive" for team on the clock</button><button id="popElim" class="no">Pop "Eliminated" for team on the clock</button></div>
+        <div class="row" style="margin-top:8px"><button id="exportBtn">Save show file</button><label class="row"><span>Load show file</span><input type="file" id="importFile" accept=".json"></label><button id="wipe" class="no">Start a new show</button></div></div>
+      <div class="card"><h3>Sources</h3><div class="mut" id="srcNotes"></div></div>
+    </div>
+  </div>
+
+  <div id="right">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><b>On air</b><span class="mut">what OBS shows</span></div>
+    <div id="pvBox"><div id="pvHost"></div></div>
+    <div id="log"></div>
+  </div>
+</div>
+<div id="flash"></div>
+
+<script src="fpdata.js"></script>
+<script src="patches.js"></script>
+<script src="recall.js"></script>
+<script src="t32.js?v=1"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const { TEAMS, TEAM, esc, ord, fmt, shortName, norm } = T32;
+const DS = window.NPP_FPDATA, RECALL = window.T32_RECALL;
+const SEASONS = T32.buildSeasons(DS, window.T32_PATCH, window.T32_VERIFIED);
+const FIRST = DS.meta.firstYear, LAST = DS.meta.lastYear;
+const LSK = 't32_state_v1';
+const flashEl = $('flash'); let flashT;
+function flash(msg, cls = '') { flashEl.textContent = msg; flashEl.className = cls; flashEl.style.display = 'block'; clearTimeout(flashT); flashT = setTimeout(() => flashEl.style.display = 'none', 4200); }
+function log(msg) { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString() + '  ' + msg; $('log').prepend(d); }
+
+// ---------------- players index (search) ----------------
+const PLAYERS = Object.entries(DS.players).map(([id, p]) => ({ id, n: p.n, s: norm(p.n), pos: p.pos, L: SEASONS.get(id) || [] }))
+  .filter(p => p.L.length).map(p => ({ ...p, y0: p.L[0].y, y1: p.L[p.L.length - 1].y, vol: p.L.reduce((a, s) => a + s.v[6] + s.v[10] + s.v[13], 0) }));
+function searchPlayers(q, n = 10, filter) {
+  q = norm(q); if (!q) return [];
+  const toks = q.split(' ');
+  const out = [];
+  for (const p of PLAYERS) {
+    if (filter && !filter(p)) continue;
+    if (!toks.every(t => p.s.includes(t))) continue;
+    const starts = p.s.startsWith(q) || p.s.split(' ').some(w => w.startsWith(toks[toks.length - 1]));
+    out.push([p, (p.s === q ? 1e9 : 0) + (starts ? 1e7 : 0) + p.vol]);
+  }
+  return out.sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
+}
+const lastDisp = n => { const w = String(n).trim().split(/\s+/); while (w.length > 1 && /^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(w[w.length - 1])) w.pop(); return w.length > 1 ? w.slice(1).join(' ') : w[0]; };
+const yrs = p => p.y0 === p.y1 ? '' + p.y0 : `${p.y0}-${String(p.y1).slice(2)}`;
+
+// ---------------- state ----------------
+const DR_DEFAULT = [
+  { pos:'QB', allow:['QB'], metric:'car', thr:35, label:'Seasons with 35+ rushing attempts' },
+  { pos:'QB', allow:['QB'], metric:'cmp_pct', thr:63, minN:100, label:'Seasons with 63%+ completion %' },
+  { pos:'RB', allow:['RB','FB','HB'], metric:'ypc', thr:3.5, minN:50, label:'Seasons with 3.5 yards per attempt' },
+  { pos:'RB', allow:['RB','FB','HB'], metric:'car', thr:275, label:'Seasons with 275+ rushing attempts' },
+  { pos:'WR', allow:['WR'], metric:'rec', thr:50, label:'Seasons with 50+ catches' },
+  { pos:'WR', allow:['WR'], metric:'tgt', thr:100, label:'Seasons with 100+ targets' },
+  { pos:'TE', allow:['TE'], metric:'yac', thr:50, label:'Seasons with 50+ YAC', best:{ name:'Travis Kelce', n:10, note:'from the show\'s Best Board - not in the dataset' } },
+  { pos:'TE', allow:['TE'], metric:'tgt', thr:75, label:'Seasons with 75+ targets' },
+  { pos:'FLEX', allow:['RB','WR','TE','FB','HB'], metric:'gs', thr:14, label:'Seasons with 14+ games started', best:{ name:'Jason Witten', n:15, note:'from the show\'s Best Board - not in the dataset' } },
+  { pos:'FLEX', allow:['RB','WR','TE','FB','HB'], metric:'av', thr:5, label:'Seasons with 5+ AV', best:{ name:'Jerry Rice', n:18, note:'from the show\'s Best Board - not in the dataset' } },
+];
+const fresh = () => ({
+  room: 't32', lay: { x: 0, b: 0, s: 100 }, tab: 'pp', tk: 'off',
+  order: TEAMS.map(t => t.id), teams: Object.fromEntries(TEAMS.map(t => [t.id, { rep: '', label: '', out: false }])),
+  pp: { list: null, picks: {}, keep: 16, active: null, cur: null, autoElim: true, popSec: 4, onclock: false, elimShown: [] },
+  dr: { slots: JSON.parse(JSON.stringify(DR_DEFAULT)), slot: 0, active: null, picks: {}, unique: true, air: 'stat', cur: null },
+  tt: { stats: ['pass_yds','pass_td','pass_int','rush_yds','rush_td','receptions','rec_yds','rec_td'], y0: 2000, y1: 2025, n0: 1, n1: 30, pen: 30, spin: null, active: null, cur: null, totals: {}, picks: [], air: 'reels' },
+  fd: { q: '', raw: '', answers: [], a: null, b: null, sa: 0, sb: 0, bank: 0, x: 0, xKey: 0, turn: 0, on: false },
+  rr: { y0: 1990, y1: 2025, spin: null, active: null, cur: null, scores: {}, air: 'reels' },
+  rc: { list: 'mvp', start: null, a: null, b: null, turn: 0, year: null, chain: [], over: null, prompt: null, on: false },
+  air: { main: true },
+});
+let G;
+try { G = Object.assign(fresh(), JSON.parse(localStorage.getItem(LSK) || 'null') || {}); } catch { G = fresh(); }
+for (const t of TEAMS) if (!G.teams[t.id]) G.teams[t.id] = { rep: '', label: '', out: false };
+const undoStack = [];
+function snap() { undoStack.push(JSON.stringify(G)); if (undoStack.length > 60) undoStack.shift(); }
+function save() { try { localStorage.setItem(LSK, JSON.stringify(G)); } catch {} }
+let pop = null; const popQ = []; let popT = null;
+
+// ---------------- helpers ----------------
+const nick = id => (G.teams[id] && G.teams[id].label) || TEAM[id].nick;
+const topLine = id => { const t = TEAM[id], r = G.teams[id].rep; return `${t.city} ${nick(id)}` + (r ? '  /  ' + r : ''); };
+const alive = () => G.order.filter(id => !G.teams[id].out);
+const tLogo = id => `<img class="lg" src="${T32.logo(id)}" alt="">`;
+function teamOpts(sel) { return '<option value="">-</option>' + alive().map(id => `<option value="${id}" ${id === sel ? 'selected' : ''}>${TEAM[id].city} ${TEAM[id].nick}</option>`).join(''); }
+function queuePop(team, word, tone = 'out') { popQ.push({ team, word, tone }); runPop(); }
+function runPop() {
+  if (pop || !popQ.length) return;
+  const p = popQ.shift(); pop = { key: 'p' + Date.now(), team: p.team, name: TEAM[p.team] ? `${TEAM[p.team].city} ${nick(p.team)}` : p.team, word: p.word, tone: p.tone };
+  publish(); log(`${p.word}: ${pop.name}`);
+  popT = setTimeout(() => { pop = null; publish(); setTimeout(runPop, 450); }, (G.pp.popSec || 4) * 1000);
+}
+
+// ================= PINPOINT =================
+function ppRows() { return G.pp.list ? G.pp.list.rows : []; }
+function ppScore(id) { const p = G.pp.picks[id]; if (!p || !p.rev) return null; return p.bust ? 0 : p.rank; }
+function ppStatus() {
+  const ids = G.order, keep = G.pp.keep, st = {};
+  const scored = ids.filter(id => ppScore(id) != null);
+  const pending = ids.length - scored.length;
+  const revealedRanks = new Set(scored.map(id => ppScore(id)).filter(Boolean));
+  for (const id of ids) {
+    const s = ppScore(id);
+    if (s == null) { st[id] = { tone: 'wait' }; continue; }
+    const better = scored.filter(o => ppScore(o) > s).length;
+    if (better >= keep) { st[id] = { tone: 'out', place: better + 1 }; continue; }
+    const rowsAbove = ppRows().filter(r => r.rank > s && !revealedRanks.has(r.rank)).length;
+    const could = Math.min(pending, rowsAbove);
+    st[id] = { tone: better + could < keep ? 'safe' : (s === 0 ? 'bubble' : 'in'), place: better + 1 };
+  }
+  return st;
+}
+function ppNextTeam(after) {
+  const ids = G.order, i = Math.max(0, ids.indexOf(after));
+  for (let k = 1; k <= ids.length; k++) { const id = ids[(i + k) % ids.length]; if (!G.pp.picks[id]) return id; }
+  return null;
+}
+function ppTaken() { const m = {}; for (const [t, p] of Object.entries(G.pp.picks)) if (p.id || p.name) m[p.id || norm(p.name)] = t; return m; }
+function ppPick(row, extra = {}) {
+  const team = G.pp.active; if (!team) return flash('Click a team on the left first.', 'warn');
+  const taken = ppTaken(); const key = row ? row.id || norm(row.name) : norm(extra.name);
+  if (taken[key] && taken[key] !== team) return flash(`${row ? row.name : extra.name} is already taken by the ${TEAM[taken[key]].nick}.`, 'warn');
+  snap();
+  if (row) G.pp.picks[team] = { id: row.id, name: row.name, rank: row.rank, dr: row.dr, val: row.val, fix: row.fix ?? null, bust: false, rev: false };
+  else G.pp.picks[team] = { id: extra.id || '', name: extra.name, rank: null, dr: extra.over || '', val: extra.val, bust: true, over: extra.over || '', rev: false };
+  G.pp.cur = team; G.pp.onclock = false; G.air.main = true;
+  log(`${TEAM[team].nick} pick: ${G.pp.picks[team].name}`);
+  $('ppSearch').value = ''; renderAll();
+}
+function ppReveal() {
+  const id = G.pp.cur, p = id && G.pp.picks[id];
+  if (!p || p.rev) return;
+  snap();
+  const before = ppStatus();
+  p.rev = true;
+  const after = ppStatus();
+  if (G.pp.autoElim) for (const t of G.order) if (after[t].tone === 'out' && before[t].tone !== 'out' && !G.pp.elimShown.includes(t)) { G.pp.elimShown.push(t); queuePop(t, 'Eliminated'); }
+  const nx = ppNextTeam(id); if (nx) G.pp.active = nx;
+  renderAll();
+}
+function ppView(v) {
+  const L = G.pp.list;
+  if (L) v.hdr = { round: 'Round 1 / Pinpoint', text: L.title };
+  if (!G.air.main) return;
+  const id = G.pp.cur, p = id && G.pp.picks[id];
+  if (G.pp.onclock && G.pp.active) {
+    const a = G.pp.active;
+    v.lt = { key: 'clock-' + a, kind: 'clock', team: a, top: topLine(a), main: 'On the clock', sub: L ? `Closest to ${L.size} without going over` : '' };
+    return;
+  }
+  if (!p) return;
+  const st = ppStatus()[id] || {};
+  let right, sub = '';
+  if (!p.rev) right = { big: '?', small: 'Rank', tone: 'hidden' };
+  else if (p.bust) { right = { big: p.over ? p.over.replace(/^#?/, '#') : 'X', small: p.over ? 'Over' : 'Not on list', tone: 'bad' }; sub = p.over ? `Outside the top ${L.size}` : 'Not on the list'; }
+  else {
+    const pin = p.rank === L.size || (L.rows.length && p.rank === L.rows[L.rows.length - 1].rank && L.rows.length >= L.size);
+    right = { big: '#' + p.dr, small: pin ? 'Pinpoint!' : 'Of ' + L.size, tone: pin ? 'gold' : 'ok' };
+    sub = `${fmt(p.fix ?? p.val)} ${L.unit || ''}`.trim();
+  }
+  if (p.rev && st.place) sub += (sub ? '   /   ' : '') + (st.tone === 'out' ? 'Eliminated' : st.tone === 'safe' ? `Safe - ${ord(st.place)} place` : `${ord(st.place)} place for now`);
+  v.lt = { key: 'pick-' + id + '-' + p.name, kind: 'pick', team: id, top: topLine(id), main: p.name, sub, right };
+}
+function ppTicker() {
+  const st = ppStatus();
+  const sc = id => ppScore(id) ?? -1;
+  if (G.tk === 'out') return { title: 'Eliminated', tone: 'out', items: G.order.filter(id => st[id].tone === 'out').sort((a, b) => sc(b) - sc(a)).map(id => ({ team: id, tone: 'out', txt: G.pp.picks[id].bust ? 'X' : '#' + G.pp.picks[id].dr })) };
+  if (G.tk === 'safe') return { title: 'Safe', tone: 'safe', items: G.order.filter(id => st[id].tone === 'safe' || st[id].tone === 'in').sort((a, b) => sc(b) - sc(a)).map(id => ({ team: id, tone: st[id].tone === 'safe' ? 'safe' : 'bubble', txt: '#' + G.pp.picks[id].dr })) };
+  return { title: 'Standings', tone: 'safe', items: G.order.slice().sort((a, b) => sc(b) - sc(a)).map(id => ({ team: id, tone: st[id].tone, txt: ppScore(id) == null ? '-' : G.pp.picks[id].bust ? 'X' : '#' + G.pp.picks[id].dr })) };
+}
+function setPPList(L) { snap(); G.pp.list = L; G.pp.picks = {}; G.pp.cur = null; G.pp.elimShown = []; G.pp.active = G.order[0]; log('List loaded: ' + L.title); renderAll(); }
+function listFromSpec(spec, title) {
+  const { top, full } = T32.computeList(DS, spec);
+  const st = T32.STATS[spec.stat];
+  const sub = T32.subtitleFor(spec.yearMin, spec.yearMax, FIRST, LAST);
+  const pos = (spec.posCodes || []).map(c => ['QB','RB','WR','TE'][c]).join('/');
+  const fixed = id => { if (spec.poolTab && spec.poolTab !== 'all') return null; let v = 0, any = false; for (const s of SEASONS.get(id) || []) { if (s.y < spec.yearMin || s.y > spec.yearMax) continue; v += T32.statValue(s.v, spec.stat); if (Object.keys(s.fix).length) any = true; } v = Math.round(v * 10) / 10; return any ? v : null; };
+  return { title: title || `${pos ? pos + ' ' : ''}${st.label} ${sub}`, size: spec.listSize, unit: st.short, rows: top.map(r => { const f = fixed(r.id); return { id: r.id, name: r.name, rank: r.rank, dr: r.dr, val: r.val, fix: f != null && f !== r.val ? f : null }; }),
+    over: full.slice(top.length, top.length + 400).map(r => ({ id: r.id, rank: r.rank, dr: r.dr, val: r.val })), spec };
+}
+let schedule = {};
+async function loadSchedule(kind, force) {
+  if (schedule[kind] && !force) return fillDates(kind);
+  $('trvDate').innerHTML = '<option>Loading...</option>';
+  try { const r = await fetch('https://www.jomboytrivia.com/api/schedule-' + kind, { cache: 'no-store', signal: AbortSignal.timeout(10000) }); const j = await r.json(); schedule[kind] = j.schedule || {}; localStorage.setItem('t32_sched_' + kind, JSON.stringify(schedule[kind])); }
+  catch { schedule[kind] = JSON.parse(localStorage.getItem('t32_sched_' + kind) || '{}'); flash("Couldn't reach jomboytrivia.com - showing the last schedule this browser saw.", 'warn'); }
+  fillDates(kind);
+}
+function fillDates(kind) {
+  const s = schedule[kind] || {}, today = new Date().toLocaleDateString('en-CA');
+  const ds = Object.keys(s).sort().reverse();
+  $('trvDate').innerHTML = ds.length ? ds.map(d => `<option value="${d}" ${d === today ? 'selected' : ''}>${d}${d === today ? ' (today)' : d > today ? ' (upcoming)' : ''} - ${esc(s[d].title)}</option>`).join('') : '<option value="">No lists found</option>';
+}
+$('trvKind').onchange = () => loadSchedule($('trvKind').value);
+$('trvRefresh').onclick = () => loadSchedule($('trvKind').value, true);
+$('trvLoad').onclick = () => {
+  const kind = $('trvKind').value, d = $('trvDate').value, e = (schedule[kind] || {})[d];
+  if (!e) return flash('Pick a date first.', 'warn');
+  const gf = e.generatedFrom; let L;
+  if (gf && gf.stat) L = listFromSpec({ stat: gf.stat, yearMin: gf.yearMin, yearMax: gf.yearMax, poolTab: gf.poolTab || 'all', confValues: gf.confValues || [], teamCodes: gf.teamCodes || [], posCodes: gf.posCodes || [], listSize: gf.listSize || e.listSize || 100 }, e.title);
+  else L = { title: e.title, size: e.listSize || (e.list || []).length, unit: '', rows: (e.list || []).map(r => ({ id: '', name: r.name, rank: r.rank, dr: r.displayRank || String(r.rank), val: r.val })), over: [] };
+  L.src = `jomboytrivia.com ${kind === 'fpm' ? 'Mini' : 'Football Pinpoint'} - ${d}`;
+  setPPList(L);
+};
+$('bStat').innerHTML = T32.STAT_GROUPS.map(([g, ks]) => `<optgroup label="${g}">${ks.filter(k => k !== 'targets').map(k => `<option value="${k}">${T32.STATS[k].label}</option>`).join('')}</optgroup>`).join('');
+$('bY0').value = 2000; $('bY1').value = LAST;
+$('bGo').onclick = () => {
+  let y0 = +$('bY0').value || FIRST, y1 = +$('bY1').value || LAST; if (y0 > y1) [y0, y1] = [y1, y0];
+  const L = listFromSpec({ stat: $('bStat').value, yearMin: y0, yearMax: y1, posCodes: [...document.querySelectorAll('#bPos input:checked')].map(i => +i.value), listSize: +$('bSize').value || 100 });
+  if (!L.rows.length) return flash('Nothing on that list.', 'warn');
+  L.src = 'Built here from the jomboytrivia.com dataset'; setPPList(L);
+};
+$('ppNewList').onclick = () => { $('ppNoList').style.display = ''; loadSchedule($('trvKind').value); };
+$('ppKeep').onchange = e => { snap(); G.pp.keep = Math.max(1, +e.target.value || 16); renderAll(); };
+$('ppReveal').onclick = ppReveal;
+$('ppUpNext').onclick = () => { if (!G.pp.active) return; G.pp.onclock = !G.pp.onclock; G.air.main = true; renderAll(); };
+$('ppRepick').onclick = () => { const id = G.pp.active; if (!G.pp.picks[id]) return; snap(); delete G.pp.picks[id]; G.pp.elimShown = G.pp.elimShown.filter(t => ppStatus()[t].tone === 'out'); if (G.pp.cur === id) G.pp.cur = null; renderAll(); };
+$('ppAutoElim').onchange = e => { G.pp.autoElim = e.target.checked; save(); };
+$('ppPopSec').onchange = e => { G.pp.popSec = Math.max(1, +e.target.value || 4); save(); };
+$('ppFilter').oninput = renderPPList;
+$('ppLock').onclick = () => {
+  const st = ppStatus(); const outs = G.order.filter(id => st[id].tone === 'out');
+  if (!confirm(`Mark ${outs.length} team${outs.length === 1 ? '' : 's'} as out for the rest of the show?`)) return;
+  snap(); outs.forEach(id => G.teams[id].out = true); log(`Round 1 locked: ${outs.length} out`); renderAll();
+};
+function ppSuggest() {
+  const q = $('ppSearch').value, box = $('ppSugg'); if (!G.pp.list) return;
+  if (!norm(q)) { box.innerHTML = ''; return; }
+  const nq = norm(q), toks = nq.split(' ');
+  const onList = G.pp.list.rows.filter(r => toks.every(t => norm(r.name).includes(t))).slice(0, 6);
+  const ids = new Set(onList.map(r => r.id));
+  const off = searchPlayers(q, 6).filter(p => !ids.has(p.id)).slice(0, 4);
+  const taken = ppTaken();
+  box.innerHTML = onList.map((r, i) => `<div data-r="${r.rank}|${esc(r.id || r.name)}" class="${i === 0 ? 'hi' : ''}"><span>${esc(r.name)}${taken[r.id || norm(r.name)] ? ' <span class="pill f">taken</span>' : ''}</span><span class="mut">on the list</span></div>`).join('')
+    + off.map((p, i) => `<div data-off="${p.id}" class="${!onList.length && i === 0 ? 'hi' : ''}"><span>${esc(p.n)} <span class="mut">${p.pos} ${yrs(p)}</span></span><span class="bad">not in top ${G.pp.list.size}</span></div>`).join('')
+    + `<div data-free="1"><span>"${esc(q)}"</span><span class="bad">not on the list</span></div>`;
+}
+function ppChoose(el) {
+  if (!el) return;
+  if (el.dataset.r) { const [rk, k] = el.dataset.r.split('|'); const row = G.pp.list.rows.find(r => String(r.rank) === rk && (r.id || r.name) === k); return ppPick(row); }
+  if (el.dataset.off) { const p = PLAYERS.find(x => x.id === el.dataset.off); const o = (G.pp.list.over || []).find(r => r.id === p.id); return ppPick(null, { id: p.id, name: p.n, over: o ? o.dr : '', val: o ? o.val : null }); }
+  ppPick(null, { name: $('ppSearch').value.trim() });
+}
+$('ppSearch').oninput = ppSuggest;
+$('ppSearch').onkeydown = e => { if (e.key === 'Enter') { ppChoose($('ppSugg').querySelector('.hi') || $('ppSugg').firstElementChild); } };
+$('ppSugg').onclick = e => ppChoose(e.target.closest('[data-r],[data-off],[data-free]'));
+function renderPPList() {
+  const L = G.pp.list; if (!L) return;
+  const taken = ppTaken(), f = norm($('ppFilter').value);
+  $('ppList').innerHTML = `<table class="tbl"><tr><th>#</th><th>Player</th><th>${esc(L.unit || '')}</th><th></th></tr>` + L.rows.filter(r => !f || norm(r.name).includes(f)).map(r => {
+    const t = taken[r.id || norm(r.name)];
+    return `<tr class="clk ${t ? 'taken' : ''}" data-r="${r.rank}|${esc(r.id || r.name)}"><td>${r.dr}</td><td class="nm">${esc(r.name)}</td><td>${fmt(r.val)}${r.fix != null ? ` <span class="pill u" title="ESPN-corrected total; rank stays as jomboytrivia.com has it">${fmt(r.fix)}</span>` : ''}</td><td>${t ? tLogo(t) : ''}${r.id ? ` <a href="${T32.pfrUrl(r.id)}" target="_blank" title="Pro Football Reference">PFR</a>` : ''}</td></tr>`;
+  }).join('') + '</table>';
+}
+$('ppList').onclick = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-r]'); if (tr) ppChoose(tr); };
+function renderPP() {
+  const L = G.pp.list;
+  $('ppNoList').style.display = L ? 'none' : ''; $('ppGame').style.display = L ? '' : 'none';
+  if (!L) { if (!$('trvDate').options.length) loadSchedule($('trvKind').value); return; }
+  $('ppSrc').textContent = L.src || ''; $('ppTitle').textContent = L.title; $('ppKeep').value = G.pp.keep;
+  $('ppAutoElim').checked = G.pp.autoElim; $('ppPopSec').value = G.pp.popSec || 4;
+  $('ppListCount').textContent = `(${L.rows.length} names)`;
+  const a = G.pp.active;
+  $('ppClock').innerHTML = a ? `<img src="${T32.logo(a)}"><div><div class="t">${esc(TEAM[a].city + ' ' + nick(a))}</div><div class="s">${G.pp.picks[a] ? 'already picked: ' + esc(G.pp.picks[a].name) : 'on the clock'}${G.teams[a].rep ? ' / ' + esc(G.teams[a].rep) : ''}</div></div>` : '<div class="t">Click a team</div>';
+  $('ppUpNext').classList.toggle('on', !!G.pp.onclock);
+  const cur = G.pp.cur && G.pp.picks[G.pp.cur];
+  $('ppReveal').disabled = !cur || cur.rev;
+  $('ppPickInfo').innerHTML = cur ? `Last pick: <b>${esc(TEAM[G.pp.cur].nick)}</b> - ${esc(cur.name)} ${cur.bust ? `<span class="bad">${cur.over ? 'over: ranked ' + cur.over : 'not on list'}</span>` : `<b>#${cur.dr}</b> (${fmt(cur.val)})`} ${cur.rev ? '<span class="ok">revealed</span>' : '<span class="warn">rank hidden</span>'}${cur.id ? ` - <a href="${T32.pfrUrl(cur.id)}" target="_blank">PFR page</a>` : ''}` : '';
+  const st = ppStatus(); const sc = id => ppScore(id) ?? -1;
+  const ord2 = G.order.slice().sort((x, y) => sc(y) - sc(x));
+  $('ppStand').innerHTML = `<table class="tbl">` + ord2.filter(id => G.pp.picks[id]).map(id => { const p = G.pp.picks[id], s = st[id];
+    return `<tr><td>${tLogo(id)} ${esc(TEAM[id].nick)}</td><td>${esc(p.name)}</td><td>${p.rev ? (p.bust ? '<span class="bad">X</span>' : '#' + p.dr) : '<span class="warn">hidden</span>'}</td><td><span class="st ${s.tone}">${s.tone === 'wait' ? 'not revealed' : s.tone}</span></td></tr>`; }).join('') + `</table><div class="mut" style="margin-top:4px">${G.order.filter(id => !G.pp.picks[id]).length} still to pick. Safe = can't be caught; in = top ${G.pp.keep} for now.</div>`;
+  renderPPList(); ppSuggest();
+}
+
+// ================= STAT DRAFT =================
+const drSlot = () => G.dr.slots[G.dr.slot];
+function drTaken() { const m = {}; for (const [t, P] of Object.entries(G.dr.picks)) for (const [s, p] of Object.entries(P)) if (p && p.id) m[p.id] = [t, +s]; return m; }
+function drEval(p, slot) {
+  const m = T32.METRICS[slot.metric];
+  if (m.manual) return { manual: true };
+  return T32.careerCount(slot, SEASONS.get(p.id) || []);
+}
+function drTotal(team) { const P = G.dr.picks[team] || {}; return Object.values(P).reduce((a, p) => a + (+p.n || 0), 0); }
+let drLook = null;  // player being looked up
+function drLookup(p) {
+  drLook = { id: p.id, name: p.n, pos: p.pos, extra: [] };
+  renderDRResult();
+}
+function renderDRResult() {
+  const box = $('drResult'), slot = drSlot();
+  if (!drLook) { box.innerHTML = ''; return; }
+  const p = drLook, m = T32.METRICS[slot.metric];
+  const posOk = !slot.allow || slot.allow.includes(p.pos);
+  const tk = drTaken()[p.id];
+  let html = `<div class="row" style="justify-content:space-between"><div class="ans">${esc(p.name)} <span class="mut" style="font:500 14px Barlow">${esc(p.pos || '')}</span></div><a href="${T32.pfrUrl(p.id)}" target="_blank">Check on PFR</a></div>`;
+  if (!posOk) html += `<div class="warn">Listed as ${esc(p.pos)} - this slot is ${esc(slot.pos)}.</div>`;
+  if (tk && G.dr.unique) html += `<div class="bad">Already drafted by the ${esc(TEAM[tk[0]].nick)}.</div>`;
+  if (m.manual) {
+    html += `<div class="row" style="margin-top:6px">${esc(m.label)}: seasons with ${slot.thr}+ = <input type="number" id="drManN" min="0" style="width:80px"> <span class="mut">type it from PFR</span></div>`;
+    p.n = null;
+  } else {
+    const c = T32.careerCount(slot, SEASONS.get(p.id) || []);
+    const extra = new Set(p.extra);
+    p.n = c.pass + c.rows.filter(r => r.state === 'unknown' && extra.has(r.y)).length;
+    html += `<div class="row" style="margin:6px 0"><span style="font:800 40px/1 Barlow Condensed">${p.n}</span><span>season${p.n === 1 ? '' : 's'}</span>${c.unknown ? `<span class="pill u">${c.unknown} to check on PFR</span>` : ''}</div>`;
+    html += '<div class="seasons">' + c.rows.map(r => `<div><span class="pill ${r.state === 'pass' ? 'p' : r.state === 'unknown' ? 'u' : 'f'}">${r.y}</span> ${r.v == null ? '' : fmt(r.v) + ' ' + m.unit} <span class="mut">${esc(r.teams.join('/'))}${Object.keys(r.fix).length ? ' &middot; <b>corrected to ESPN</b>' : r.ok ? ' &middot; ESPN-verified' : ' &middot; <span class="warn">single source</span>'}${r.note ? ' &middot; ' + esc(r.note) : ''}</span>${r.state === 'unknown' ? ` <label><input type="checkbox" data-yr="${r.y}" ${extra.has(r.y) ? 'checked' : ''}>counts</label>` : ''}</div>`).join('') + '</div>';
+  }
+  html += `<div class="row" style="margin-top:8px"><button class="go" id="drLock">Lock pick and show it</button></div>`;
+  box.innerHTML = html;
+  box.querySelectorAll('[data-yr]').forEach(cb => cb.onchange = () => { const y = +cb.dataset.yr; p.extra = cb.checked ? [...p.extra, y] : p.extra.filter(x => x !== y); renderDRResult(); });
+  $('drLock').onclick = () => {
+    const team = G.dr.active; if (!team) return flash('Click a team on the left first.', 'warn');
+    let n = p.n; if (m.manual) { n = $('drManN').value; if (n === '') return flash('Type the count from PFR first.', 'warn'); n = +n; }
+    if (tk && G.dr.unique && tk[0] !== team) return flash('That player is already drafted.', 'warn');
+    snap(); (G.dr.picks[team] = G.dr.picks[team] || {})[G.dr.slot] = { id: p.id, name: p.name, n, manual: !!m.manual, extra: p.extra };
+    G.dr.cur = { team, slot: G.dr.slot }; G.dr.air = 'pick'; G.air.main = true; log(`${TEAM[team].nick} slot ${G.dr.slot + 1}: ${p.name} ${n}`);
+    drLook = null; $('drSearch').value = ''; renderAll();
+  };
+}
+function drBestBoard() {
+  // best unique assignment: top candidates per slot, then branch and bound
+  const cands = G.dr.slots.map(slot => {
+    const m = T32.METRICS[slot.metric];
+    if (m.manual) return slot.best ? [{ id: 'manual:' + norm(slot.best.name), name: slot.best.name, n: +slot.best.n, note: slot.best.note }] : [];
+    const out = [];
+    for (const p of PLAYERS) { if (slot.allow && !slot.allow.includes(p.pos)) continue; const c = T32.careerCount(slot, p.L); if (c.pass) out.push({ id: p.id, name: p.n, n: c.pass, unk: c.unknown }); }
+    return out.sort((a, b) => b.n - a.n || b.unk - a.unk).slice(0, 8);
+  });
+  const maxs = cands.map(c => c.length ? c[0].n : 0);
+  let best = { sum: -1, pick: [] };
+  (function dfs(i, used, sum, pick) {
+    if (sum + maxs.slice(i).reduce((a, b) => a + b, 0) <= best.sum) return;
+    if (i === cands.length) { best = { sum, pick: pick.slice() }; return; }
+    let any = false;
+    for (const c of cands[i]) { const key = c.id.startsWith('manual:') ? c.id.slice(7) : norm(c.name); if (used.has(key)) continue; any = true; used.add(key); pick.push(c); dfs(i + 1, used, sum + c.n, pick); pick.pop(); used.delete(key); }
+    if (!any) { pick.push(null); dfs(i + 1, used, sum, pick); pick.pop(); }
+  })(0, new Set(), 0, []);
+  return { ...best, cands };
+}
+let BEST = null;
+function renderDR() {
+  const slot = drSlot();
+  $('drSlots').innerHTML = G.dr.slots.map((s, i) => `<button class="${i === G.dr.slot ? 'on' : ''}" data-s="${i}">${i + 1} ${esc(s.pos)}</button>`).join('');
+  $('drStatQ').textContent = `${slot.pos}: ${slot.label}`;
+  const m = T32.METRICS[slot.metric];
+  $('drStatNote').innerHTML = (m.manual ? '<span class="warn">Not in the dataset - type the count from PFR.</span> ' : '') + (slot.minN && m.min ? `Needs ${slot.minN}+ ${m.min === 'att' ? 'pass attempts' : 'carries'} that season to count. ` : '') + (slot.metric === 'tgt' ? 'Targets: none recorded before 1992, and 2003-05 are missing in every source I could reach - a season still counts if the catches alone clear the bar.' : '');
+  const a = G.dr.active;
+  $('drClock').innerHTML = a ? `<img src="${T32.logo(a)}"><div><div class="t">${esc(TEAM[a].city + ' ' + nick(a))}</div><div class="s">total ${drTotal(a)}${G.teams[a].rep ? ' / ' + esc(G.teams[a].rep) : ''}</div></div>` : '<div class="t">Click a team</div>';
+  const teams = alive().filter(id => G.dr.picks[id]).concat(alive().filter(id => !G.dr.picks[id]));
+  $('drScores').innerHTML = `<table class="tbl"><tr><th>Team</th>${G.dr.slots.map((s, i) => `<th title="${esc(s.label)}">${i + 1}</th>`).join('')}<th>Total</th></tr>` + teams.sort((x, y) => drTotal(y) - drTotal(x)).map(id => `<tr class="clk" data-t="${id}"><td>${tLogo(id)} ${esc(TEAM[id].nick)}</td>${G.dr.slots.map((s, i) => { const p = (G.dr.picks[id] || {})[i]; return `<td title="${p ? esc(p.name) : ''}">${p ? p.n : ''}</td>`; }).join('')}<td><b>${drTotal(id)}</b></td></tr>`).join('') + '</table>';
+  $('drSlotTbl').innerHTML = `<tr><th>#</th><th>Pos</th><th>Allowed</th><th>Stat</th><th>Min</th><th>Need ${'att/car'}</th><th>Wording on air</th><th>Best (manual only)</th></tr>` + G.dr.slots.map((s, i) => `<tr data-i="${i}">
+    <td>${i + 1}</td><td><input data-k="pos" value="${esc(s.pos)}" size="4"></td><td><input data-k="allow" value="${esc((s.allow || []).join(','))}" size="10"></td>
+    <td><select data-k="metric">${Object.entries(T32.METRICS).map(([k, mm]) => `<option value="${k}" ${k === s.metric ? 'selected' : ''}>${mm.label}${mm.manual ? ' (manual)' : ''}</option>`).join('')}</select></td>
+    <td><input data-k="thr" type="number" step="any" value="${s.thr}"></td><td><input data-k="minN" type="number" value="${s.minN || ''}"></td>
+    <td><input data-k="label" value="${esc(s.label)}" size="34"></td><td>${T32.METRICS[s.metric].manual ? `<input data-k="bestName" value="${esc(s.best ? s.best.name : '')}" size="12"> <input data-k="bestN" type="number" value="${s.best ? s.best.n : ''}">` : '<span class="mut">auto</span>'}</td></tr>`).join('');
+  $('drUnique').checked = G.dr.unique;
+  if (BEST) $('drBest').innerHTML = `<table class="tbl">` + G.dr.slots.map((s, i) => { const b = BEST.pick[i]; return `<tr><td>${i + 1} ${esc(s.pos)}</td><td>${b ? esc(b.name) : '-'}</td><td><b>${b ? b.n : ''}</b>${b && b.unk ? ` <span class="pill u">+${b.unk}?</span>` : ''}${b && b.note ? ` <span class="pill u" title="${esc(b.note)}">manual</span>` : ''}</td><td>${b && !b.id.startsWith('manual:') ? `<a href="${T32.pfrUrl(b.id)}" target="_blank">PFR</a>` : ''}</td></tr>`; }).join('') + `<tr><td></td><td><b>Total</b></td><td><b>${BEST.sum}</b></td><td></td></tr></table><div class="mut">Each player used once. "+1?" = a season whose targets no source has; check PFR.</div>`;
+  renderDRResult();
+}
+$('drSlots').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; G.dr.slot = +b.dataset.s; G.dr.air = 'stat'; drLook && (drLook.extra = []); renderAll(); };
+$('drScores').onclick = e => { const tr = e.target.closest('[data-t]'); if (tr) { setActive(tr.dataset.t); } };
+$('drSlotTbl').onchange = e => {
+  const tr = e.target.closest('tr[data-i]'); if (!tr) return; snap();
+  const s = G.dr.slots[+tr.dataset.i], k = e.target.dataset.k, v = e.target.value;
+  if (k === 'allow') s.allow = v.split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+  else if (k === 'thr') s.thr = +v; else if (k === 'minN') s.minN = v === '' ? undefined : +v;
+  else if (k === 'bestName') s.best = { ...(s.best || {}), name: v, note: 'typed in' }; else if (k === 'bestN') s.best = { ...(s.best || {}), n: +v, note: 'typed in' };
+  else s[k] = v;
+  BEST = null; $('drBest').textContent = 'Recomputing...'; renderAll(); setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 30);
+};
+$('drUnique').onchange = e => { G.dr.unique = e.target.checked; save(); };
+$('drReset').onclick = () => { if (!confirm('Clear every draft pick?')) return; snap(); G.dr.picks = {}; G.dr.cur = null; renderAll(); };
+$('drSearch').oninput = () => { const ps = searchPlayers($('drSearch').value, 8); $('drSugg').innerHTML = ps.map((p, i) => `<div data-id="${p.id}" class="${i ? '' : 'hi'}"><span>${esc(p.n)}</span><span class="mut">${p.pos} ${yrs(p)}</span></div>`).join(''); };
+$('drSearch').onkeydown = e => { if (e.key === 'Enter') { const d = $('drSugg').querySelector('.hi'); if (d) { drLookup(PLAYERS.find(p => p.id === d.dataset.id)); $('drSugg').innerHTML = ''; } } };
+$('drSugg').onclick = e => { const d = e.target.closest('[data-id]'); if (d) { drLookup(PLAYERS.find(p => p.id === d.dataset.id)); $('drSugg').innerHTML = ''; } };
+$('drShowStat').onclick = () => { G.dr.air = 'stat'; G.air.main = true; renderAll(); };
+$('drShowBoard').onclick = () => { if (!G.dr.active) return flash('Click a team first.', 'warn'); G.dr.air = 'board'; G.air.main = true; renderAll(); };
+$('drShowBest').onclick = () => { if (!BEST) BEST = drBestBoard(); G.dr.air = 'best'; G.air.main = true; renderAll(); };
+function drView(v) {
+  const slot = drSlot();
+  v.hdr = { round: 'Stat Draft', text: `${slot.pos}: ${slot.label}` };
+  if (!G.air.main) return;
+  const cells = (src, cur) => G.dr.slots.map((s, i) => { const p = src(i); return { pos: s.pos, stat: s.label.replace(/^Seasons with /i, ''), name: p ? lastDisp(p.name) : '', n: p ? p.n : '', cur: cur === i }; });
+  if (G.dr.air === 'board' && G.dr.active) {
+    const P = G.dr.picks[G.dr.active] || {};
+    v.hdr = { round: 'Stat Draft', text: `${TEAM[G.dr.active].city} ${nick(G.dr.active)} board` };
+    v.board = { key: 'b-' + G.dr.active, team: G.dr.active, cells: cells(i => P[i], G.dr.slot), total: drTotal(G.dr.active) };
+  } else if (G.dr.air === 'best' && BEST) {
+    v.hdr = { round: 'Stat Draft', text: 'Best board' };
+    v.board = { key: 'best', team: '', cells: cells(i => BEST.pick[i]), total: BEST.sum };
+  } else if (G.dr.air === 'pick' && G.dr.cur) {
+    const { team, slot: si } = G.dr.cur, p = (G.dr.picks[team] || {})[si]; if (!p) return;
+    const s = G.dr.slots[si];
+    v.hdr = { round: 'Stat Draft', text: `${s.pos}: ${s.label}` };
+    v.lt = { key: `dr-${team}-${si}-${p.id}`, kind: 'pick', team, top: topLine(team), main: p.name, sub: `Board total: ${drTotal(team)}`, right: { big: String(p.n), small: p.n === 1 ? 'Season' : 'Seasons', tone: 'ok' } };
+  }
+}
+
+// ================= TRIPLE THREAT =================
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const range = (a, b) => { const o = []; for (let i = Math.min(a, b); i <= Math.max(a, b); i++) o.push(i); return o; };
+function strip(list, final, n = 26) { const o = []; for (let i = 0; i < n; i++) o.push(pick(list)); o.push(final); return o; }
+let TTB = null; // board for current spin
+function ttBoard() { const s = G.tt.spin; if (!s) return null; if (!TTB || TTB.k !== s.stat + s.year) TTB = { k: s.stat + s.year, rows: T32.seasonBoard(DS, SEASONS, s.stat, s.year) }; return TTB.rows; }
+function ttSetSpin(stat, year, num, spin) {
+  snap();
+  const sl = T32.STATS[stat].label;
+  G.tt.spin = { id: Date.now(), stat, year, num, at: Date.now(), spin,
+    strips: spin ? [strip(G.tt.stats.map(k => T32.STATS[k].short), T32.STATS[stat].short), strip(range(G.tt.y0, G.tt.y1).map(String), String(year)), strip(range(G.tt.n0, G.tt.n1).map(n => ord(n)), ord(num))] : null };
+  G.tt.air = 'reels'; G.tt.cur = null; G.air.main = true; log(`Triple Threat: ${year} ${sl}, ${ord(num)}`);
+  if (spin) setTimeout(() => { if (G.tt.spin && G.tt.spin.at && Date.now() - G.tt.spin.at > 4000) { G.tt.spin.spin = false; publish(); } }, 4600);
+  renderAll();
+}
+$('ttSpin').onclick = () => { if (!G.tt.stats.length) return flash('Tick at least one stat.', 'warn'); ttSetSpin(pick(G.tt.stats), pick(range(G.tt.y0, G.tt.y1)), pick(range(G.tt.n0, G.tt.n1)), true); };
+$('ttSet').onclick = () => ttSetSpin($('ttFStat').value, +$('ttFYear').value, +$('ttFNum').value, false);
+$('ttShowReels').onclick = () => { G.tt.air = 'reels'; G.air.main = true; renderAll(); };
+$('ttReset').onclick = () => { if (!confirm('Reset Triple Threat scores?')) return; snap(); G.tt.totals = {}; G.tt.picks = []; G.tt.cur = null; renderAll(); };
+['ttY0', 'ttY1', 'ttN0', 'ttN1', 'ttPen'].forEach(k => $(k).onchange = e => { const f = { ttY0: 'y0', ttY1: 'y1', ttN0: 'n0', ttN1: 'n1', ttPen: 'pen' }[k]; G.tt[f] = +e.target.value; renderAll(); });
+$('ttStats').onchange = () => { G.tt.stats = [...$('ttStats').querySelectorAll('input:checked')].map(i => i.value); renderAll(); };
+function ttScore(p) {
+  const team = G.tt.active; if (!team) return flash('Click a team on the left first.', 'warn');
+  const s = G.tt.spin; if (!s) return flash('Spin first.', 'warn');
+  const rows = ttBoard(); const r = rows.find(x => x.id === p.id);
+  const off = r ? Math.abs(r.rank - s.num) : +G.tt.pen;
+  snap();
+  G.tt.picks = G.tt.picks.filter(x => !(x.spin === s.id && x.team === team));
+  G.tt.picks.push({ spin: s.id, team, id: p.id, name: p.n, rank: r ? r.rank : null, dr: r ? r.dr : null, val: r ? r.val : 0, off });
+  G.tt.totals = {}; for (const x of G.tt.picks) G.tt.totals[x.team] = (G.tt.totals[x.team] || 0) + x.off;
+  G.tt.cur = { spin: s.id, team }; G.tt.air = 'pick'; G.air.main = true; log(`${TEAM[team].nick}: ${p.n} ${r ? 'ranked ' + r.dr : 'not on list'} -> ${off} off`);
+  $('ttSearch').value = ''; $('ttSugg').innerHTML = ''; renderAll();
+}
+$('ttSearch').oninput = () => {
+  const s = G.tt.spin, rows = s ? ttBoard() : [];
+  const ps = searchPlayers($('ttSearch').value, 8);
+  $('ttSugg').innerHTML = ps.map((p, i) => { const r = rows.find(x => x.id === p.id); return `<div data-id="${p.id}" class="${i ? '' : 'hi'}"><span>${esc(p.n)} <span class="mut">${p.pos} ${yrs(p)}</span></span><span class="${r ? '' : 'bad'}">${r ? 'ranked ' + r.dr : 'not on ' + (s ? s.year : '') + ' list'}</span></div>`; }).join('');
+};
+$('ttSearch').onkeydown = e => { if (e.key === 'Enter') { const d = $('ttSugg').querySelector('.hi'); if (d) ttScore(PLAYERS.find(p => p.id === d.dataset.id)); } };
+$('ttSugg').onclick = e => { const d = e.target.closest('[data-id]'); if (d) ttScore(PLAYERS.find(p => p.id === d.dataset.id)); };
+$('ttBoard').onclick = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-id]'); if (tr) ttScore(PLAYERS.find(p => p.id === tr.dataset.id)); };
+function renderTT() {
+  $('ttStats').innerHTML = Object.entries(T32.STATS).filter(([k, s]) => s.col != null && k !== 'games').map(([k, s]) => `<label><input type="checkbox" value="${k}" ${G.tt.stats.includes(k) ? 'checked' : ''}>${s.label}</label>`).join('');
+  $('ttY0').value = G.tt.y0; $('ttY1').value = G.tt.y1; $('ttN0').value = G.tt.n0; $('ttN1').value = G.tt.n1; $('ttPen').value = G.tt.pen;
+  if (!$('ttFStat').options.length) { $('ttFStat').innerHTML = Object.entries(T32.STATS).filter(([k, s]) => s.col != null).map(([k, s]) => `<option value="${k}">${s.label}</option>`).join(''); $('ttFYear').innerHTML = range(FIRST, LAST).reverse().map(y => `<option>${y}</option>`).join(''); $('ttFNum').innerHTML = range(1, 100).map(n => `<option value="${n}">${ord(n)}</option>`).join(''); }
+  const s = G.tt.spin;
+  $('ttNow').innerHTML = s ? `${s.year} ${esc(T32.STATS[s.stat].label)} - find the <span style="color:#c8242c">${ord(s.num)}</span>` : '<span class="mut">No spin yet</span>';
+  const a = G.tt.active;
+  $('ttClock').innerHTML = a ? `<img src="${T32.logo(a)}"><div><div class="t">${esc(TEAM[a].city + ' ' + nick(a))}</div><div class="s">${G.tt.totals[a] || 0} off so far</div></div>` : '<div class="t">Click a team</div>';
+  if (s) {
+    const rows = ttBoard(), mine = new Map(G.tt.picks.filter(x => x.spin === s.id).map(x => [x.id, x.team]));
+    $('ttBoardSrc').textContent = s.year >= 1984 ? '(every line checked against ESPN)' : '(before 1984: jomboytrivia data only)';
+    $('ttBoard').innerHTML = `<table class="tbl"><tr><th>#</th><th>Player</th><th>${esc(T32.STATS[s.stat].short)}</th><th>Tm</th><th></th></tr>` + rows.slice(0, Math.max(60, s.num + 25)).map(r => `<tr class="clk ${r.rank === s.num ? 'tgt' : ''}" data-id="${r.id}"><td>${r.dr}</td><td>${esc(r.name)}${r.fixed ? ' <span class="pill" title="value corrected to ESPN">fixed</span>' : r.ok ? '' : ' <span class="pill u" title="no ESPN record to check against">1 source</span>'}</td><td>${fmt(r.val)}</td><td class="mut">${esc(r.teams.join('/'))}</td><td>${mine.has(r.id) ? tLogo(mine.get(r.id)) : ''} <a href="${T32.pfrUrl(r.id)}" target="_blank">PFR</a></td></tr>`).join('') + '</table>';
+    const c = G.tt.cur && G.tt.picks.find(x => x.spin === G.tt.cur.spin && x.team === G.tt.cur.team);
+    $('ttPickInfo').innerHTML = c ? `<b>${esc(TEAM[c.team].nick)}</b>: ${esc(c.name)} - ${c.rank ? 'ranked <b>' + c.dr + '</b> (' + fmt(c.val) + ')' : '<span class="bad">not on the list</span>'} &rarr; <b>${c.off} off</b>` : '';
+  } else { $('ttBoard').innerHTML = ''; $('ttPickInfo').innerHTML = ''; }
+  const ts = alive().map(id => [id, G.tt.totals[id] || 0, G.tt.picks.filter(x => x.team === id).length]).sort((x, y) => x[1] - y[1]);
+  $('ttScores').innerHTML = `<table class="tbl"><tr><th>Team</th><th>Turns</th><th>Off</th></tr>` + ts.map(([id, t, n]) => `<tr class="clk" data-t="${id}"><td>${tLogo(id)} ${esc(TEAM[id].nick)}</td><td>${n}</td><td><b>${t}</b></td></tr>`).join('') + '</table>';
+}
+$('ttScores').onclick = e => { const tr = e.target.closest('[data-t]'); if (tr) setActive(tr.dataset.t); };
+function ttView(v) {
+  const s = G.tt.spin;
+  v.hdr = { round: 'Triple Threat', text: s ? `${s.year} ${T32.STATS[s.stat].label} - ${ord(s.num)}` : 'Spin the wheels' };
+  if (!G.air.main || !s) return;
+  if (G.tt.air === 'pick' && G.tt.cur) {
+    const c = G.tt.picks.find(x => x.spin === G.tt.cur.spin && x.team === G.tt.cur.team); if (!c) return;
+    v.lt = { key: `tt-${c.spin}-${c.team}-${c.id}`, kind: 'pick', team: c.team, top: topLine(c.team), main: c.name,
+      sub: c.rank ? `Ranked ${ord(c.rank)}${c.dr && c.dr[0] === 'T' ? ' (tie)' : ''}  /  ${fmt(c.val)} ${T32.STATS[s.stat].short}` : `No ${T32.STATS[s.stat].label.toLowerCase()} in ${s.year}`,
+      right: { big: String(c.off), small: c.off === 0 ? 'Bullseye' : 'Off', tone: c.off === 0 ? 'gold' : c.rank ? 'ok' : 'bad' } };
+    return;
+  }
+  const items = [{ label: 'STAT', pick: T32.STATS[s.stat].short, strip: s.strips && s.strips[0] }, { label: 'SEASON', pick: String(s.year), strip: s.strips && s.strips[1] }, { label: 'FIND THE', pick: ord(s.num), strip: s.strips && s.strips[2] }];
+  v.reels = { key: 'tt' + s.id, spinning: !!(s.spin && s.strips), items };
+}
+
+// ================= FAMILY FEUD =================
+$('fdLoad').onclick = () => {
+  const ans = $('fdA').value.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => { const m = l.split('|'); return { a: m[0].trim(), p: +(m[1] || '').trim() || 0, shown: false }; }).sort((a, b) => b.p - a.p).slice(0, 8);
+  if (!ans.length) return flash('Type the answers first: answer | points', 'warn');
+  snap(); G.fd.q = $('fdQ').value.trim(); G.fd.raw = $('fdA').value; G.fd.answers = ans; G.fd.bank = 0; G.fd.x = 0; G.fd.on = true; G.air.main = true; renderAll();
+};
+['fdTA', 'fdTB'].forEach(k => $(k).onchange = e => { G.fd[k === 'fdTA' ? 'a' : 'b'] = e.target.value || null; renderAll(); });
+$('fdBoard').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; snap(); const a = G.fd.answers[+b.dataset.i]; a.shown = !a.shown; G.fd.bank += a.shown ? a.p : -a.p; G.fd.on = true; G.air.main = true; renderAll(); };
+function fdStrike() { snap(); G.fd.x = Math.min(3, G.fd.x + 1); G.fd.xKey = Date.now(); renderAll(); setTimeout(() => { G.fd.xKey = 0; publish(); }, 1700); }
+$('fdStrike').onclick = fdStrike;
+$('fdClearX').onclick = () => { G.fd.x = 0; G.fd.xKey = 0; renderAll(); };
+$('fdTurn').onclick = () => { G.fd.turn = 1 - G.fd.turn; renderAll(); };
+$('fdAwA').onclick = () => { snap(); G.fd.sa += G.fd.bank; G.fd.bank = 0; renderAll(); };
+$('fdAwB').onclick = () => { snap(); G.fd.sb += G.fd.bank; G.fd.bank = 0; renderAll(); };
+$('fdShow').onclick = () => { G.fd.on = true; G.air.main = true; renderAll(); };
+$('fdScoreReset').onclick = () => { snap(); G.fd.sa = G.fd.sb = 0; renderAll(); };
+function renderFD() {
+  $('fdTA').innerHTML = teamOpts(G.fd.a); $('fdTB').innerHTML = teamOpts(G.fd.b);
+  if (document.activeElement !== $('fdQ')) $('fdQ').value = G.fd.q; if (document.activeElement !== $('fdA')) $('fdA').value = G.fd.raw;
+  $('fdQShow').textContent = G.fd.q;
+  $('fdBoard').innerHTML = G.fd.answers.map((a, i) => `<button data-i="${i}" class="${a.shown ? 'on' : ''}" style="display:flex;justify-content:space-between;width:100%;margin-bottom:3px"><span>${i + 1}. ${esc(a.a)}</span><b>${a.p}</b></button>`).join('') + `<div>Bank <b>${G.fd.bank}</b> &nbsp; Strikes <b class="bad">${'X'.repeat(G.fd.x) || '-'}</b> &nbsp; Control: <b>${G.fd[G.fd.turn ? 'b' : 'a'] ? esc(TEAM[G.fd[G.fd.turn ? 'b' : 'a']].nick) : '-'}</b></div>`;
+  $('fdScores').innerHTML = `${G.fd.a ? esc(TEAM[G.fd.a].nick) : 'Left'} <b>${G.fd.sa}</b> &nbsp; ${G.fd.b ? esc(TEAM[G.fd.b].nick) : 'Right'} <b>${G.fd.sb}</b>`;
+}
+function fdView(v) {
+  v.hdr = { round: 'Family Feud', text: G.fd.q || 'Survey says' };
+  if (!G.air.main || !G.fd.on || !G.fd.answers.length) return;
+  const chip = (id, sc) => id ? { id, nick: nick(id), label: nick(id), c1: TEAM[id].c1, c2: TEAM[id].c2, score: sc } : null;
+  v.feud = { key: 'fd-' + norm(G.fd.q), answers: G.fd.answers.map(a => ({ a: a.a, p: a.p, shown: a.shown })), bank: G.fd.bank, a: chip(G.fd.a, G.fd.sa), b: chip(G.fd.b, G.fd.sb), turn: G.fd.turn, x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey };
+}
+
+// ================= ROSTER ROULETTE =================
+const ERA = { // franchise code -> [[lastSeason, name]] (first match wins)
+  ARI: [[1959, 'Chicago Cardinals'], [1987, 'St. Louis Cardinals'], [1993, 'Phoenix Cardinals']],
+  LAR: [[1945, 'Cleveland Rams'], [1994, 'Los Angeles Rams'], [2015, 'St. Louis Rams']],
+  LV: [[1981, 'Oakland Raiders'], [1994, 'Los Angeles Raiders'], [2019, 'Oakland Raiders']],
+  LAC: [[1960, 'Los Angeles Chargers'], [2016, 'San Diego Chargers']],
+  IND: [[1983, 'Baltimore Colts']], TEN: [[1996, 'Houston Oilers'], [1998, 'Tennessee Oilers']],
+  KC: [[1962, 'Dallas Texans']], NE: [[1970, 'Boston Patriots']], NYJ: [[1962, 'New York Titans']],
+  WAS: [[1932, 'Boston Braves'], [1936, 'Boston Redskins'], [2019, 'Washington Redskins'], [2021, 'Washington Football Team']],
+  PIT: [[1939, 'Pittsburgh Pirates']], DET: [[1933, 'Portsmouth Spartans']],
+};
+const eraName = (id, y) => { for (const [last, n] of ERA[id] || []) if (y <= last) return n; return TEAM[id].city + ' ' + TEAM[id].nick; };
+function roster(team, year) {
+  const ti = DS.teamIndex.indexOf(team), out = [];
+  for (const r of DS.offense) if (r[1] === ti && r[2] === year) { const id = DS.playerIndex[r[0]], p = DS.players[id]; if (!p) continue; const ss = (SEASONS.get(id) || []).find(x => x.y === year); const src = ss && ss.teams.length === 1 ? ss.v : r; out.push({ id, name: p.n, pos: p.pos, g: src[4], line: rosterLine(src) }); }
+  return out.sort((a, b) => (b.g - a.g) || a.name.localeCompare(b.name));
+}
+function rosterLine(r) { const I = T32.IDX, b = []; if (r[I.ATT]) b.push(`${fmt(r[I.PYD])} pass yds`); if (r[I.CAR]) b.push(`${fmt(r[I.RYD])} rush yds`); if (r[I.REC]) b.push(`${r[I.REC]} rec, ${fmt(r[I.RECYD])} yds`); return b.join(', '); }
+function rrSetSpin(team, year, spin) {
+  snap();
+  G.rr.spin = { id: Date.now(), team, year, at: Date.now(), spin, strips: spin ? [strip(TEAMS.map(t => t.nick), eraName(team, year).split(' ').slice(-1)[0]), strip(range(G.rr.y0, G.rr.y1).map(String), String(year))] : null };
+  G.rr.air = 'reels'; G.rr.cur = null; G.air.main = true; log(`Roster Roulette: ${year} ${eraName(team, year)}`);
+  if (spin) setTimeout(() => { if (G.rr.spin && Date.now() - G.rr.spin.at > 4000) { G.rr.spin.spin = false; publish(); } }, 4200);
+  renderAll();
+}
+$('rrSpin').onclick = () => { let t, y, k = 0; do { t = pick(TEAMS).id; y = pick(range(G.rr.y0, G.rr.y1)); } while (!roster(t, y).length && k++ < 50); rrSetSpin(t, y, true); };
+$('rrSet').onclick = () => rrSetSpin($('rrFTeam').value, +$('rrFYear').value || G.rr.y1, false);
+$('rrShowReels').onclick = () => { G.rr.air = 'reels'; G.air.main = true; renderAll(); };
+['rrY0', 'rrY1'].forEach(k => $(k).onchange = e => { G.rr[k === 'rrY0' ? 'y0' : 'y1'] = +e.target.value; save(); });
+function rrJudge(name, id, ok, line) {
+  const team = G.rr.active; if (!team) return flash('Click a team on the left first.', 'warn');
+  const s = G.rr.spin; if (!s) return flash('Spin first.', 'warn');
+  snap(); const sc = G.rr.scores[team] = G.rr.scores[team] || { r: 0, w: 0 }; ok ? sc.r++ : sc.w++;
+  G.rr.cur = { team, name, id, ok, line }; G.rr.air = 'pick'; G.air.main = true; log(`${TEAM[team].nick}: ${name} ${ok ? 'correct' : 'wrong'}`);
+  $('rrSearch').value = ''; $('rrSugg').innerHTML = ''; renderAll();
+}
+$('rrSearch').oninput = () => {
+  const s = G.rr.spin; const R = s ? roster(s.team, s.year) : []; const ids = new Map(R.map(r => [r.id, r]));
+  const ps = searchPlayers($('rrSearch').value, 8);
+  $('rrSugg').innerHTML = ps.map((p, i) => `<div data-id="${p.id}" class="${i ? '' : 'hi'}"><span>${esc(p.n)} <span class="mut">${p.pos} ${yrs(p)}</span></span><span class="${ids.has(p.id) ? 'ok' : 'bad'}">${ids.has(p.id) ? 'on the roster' : 'not on file'}</span></div>`).join('');
+};
+function rrChoose(id) { const s = G.rr.spin; const r = s && roster(s.team, s.year).find(x => x.id === id); const p = PLAYERS.find(x => x.id === id); rrJudge(p.n, id, !!r, r ? `${r.pos} / ${r.line}` : ''); }
+$('rrSearch').onkeydown = e => { if (e.key === 'Enter') { const d = $('rrSugg').querySelector('.hi'); if (d) rrChoose(d.dataset.id); } };
+$('rrSugg').onclick = e => { const d = e.target.closest('[data-id]'); if (d) rrChoose(d.dataset.id); };
+$('rrRoster').onclick = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-id]'); if (tr) rrChoose(tr.dataset.id); };
+$('rrYes').onclick = () => { const n = $('rrSearch').value.trim(); if (!n) return flash('Type the name first.', 'warn'); rrJudge(n, '', true, ''); };
+$('rrNo').onclick = () => { const n = $('rrSearch').value.trim(); if (!n) return flash('Type the name first.', 'warn'); rrJudge(n, '', false, ''); };
+function renderRR() {
+  $('rrY0').value = G.rr.y0; $('rrY1').value = G.rr.y1;
+  if (!$('rrFTeam').options.length) $('rrFTeam').innerHTML = TEAMS.map(t => `<option value="${t.id}">${t.city} ${t.nick}</option>`).join('');
+  const s = G.rr.spin;
+  $('rrNow').innerHTML = s ? `${s.year} ${esc(eraName(s.team, s.year))}` : '<span class="mut">No spin yet</span>';
+  const a = G.rr.active, sc = a && G.rr.scores[a];
+  $('rrClock').innerHTML = a ? `<img src="${T32.logo(a)}"><div><div class="t">${esc(TEAM[a].city + ' ' + nick(a))}</div><div class="s">${sc ? sc.r + ' right, ' + sc.w + ' wrong' : 'no answers yet'}</div></div>` : '<div class="t">Click a team</div>';
+  if (s) {
+    const R = roster(s.team, s.year);
+    $('rrRosterSrc').textContent = `(${R.length} QB/RB/WR/TE with stats - jomboytrivia dataset)`;
+    $('rrRoster').innerHTML = `<table class="tbl"><tr><th>Player</th><th>Pos</th><th>G</th><th>Line</th><th></th></tr>` + R.map(r => `<tr class="clk" data-id="${r.id}"><td>${esc(r.name)}</td><td>${esc(r.pos)}</td><td>${r.g}</td><td class="mut">${esc(r.line)}</td><td><a href="${T32.pfrUrl(r.id)}" target="_blank">PFR</a></td></tr>`).join('') + '</table>';
+  } else $('rrRoster').innerHTML = '';
+  const c = G.rr.cur;
+  $('rrPickInfo').innerHTML = c ? `<b>${esc(TEAM[c.team].nick)}</b>: ${esc(c.name)} - ${c.ok ? '<span class="ok">correct</span>' : '<span class="bad">wrong</span>'}` : '';
+  $('rrScores').innerHTML = `<table class="tbl"><tr><th>Team</th><th>Right</th><th>Wrong</th></tr>` + alive().map(id => [id, G.rr.scores[id] || { r: 0, w: 0 }]).sort((x, y) => y[1].r - x[1].r || x[1].w - y[1].w).map(([id, s]) => `<tr class="clk" data-t="${id}"><td>${tLogo(id)} ${esc(TEAM[id].nick)}</td><td><b>${s.r}</b></td><td>${s.w}</td></tr>`).join('') + '</table>';
+}
+$('rrScores').onclick = e => { const tr = e.target.closest('[data-t]'); if (tr) setActive(tr.dataset.t); };
+function rrView(v) {
+  const s = G.rr.spin;
+  v.hdr = { round: 'Roster Roulette', text: s ? `Name a player on the ${s.year} ${eraName(s.team, s.year)}` : 'Spin the wheels' };
+  if (!G.air.main || !s) return;
+  if (G.rr.air === 'pick' && G.rr.cur) {
+    const c = G.rr.cur;
+    v.lt = { key: `rr-${s.id}-${c.team}-${norm(c.name)}`, kind: 'pick', team: c.team, top: topLine(c.team), main: c.name, sub: c.ok ? (c.line || `On the ${s.year} roster`) : `Not on the ${s.year} ${eraName(s.team, s.year)}`, right: { big: c.ok ? 'YES' : 'X', small: c.ok ? 'On the roster' : 'Wrong', tone: c.ok ? 'ok' : 'bad' } };
+    return;
+  }
+  v.reels = { key: 'rr' + s.id, spinning: !!(s.spin && s.strips), items: [{ label: 'TEAM', pick: eraName(s.team, s.year).split(' ').slice(-1)[0], strip: s.strips && s.strips[0] }, { label: 'SEASON', pick: String(s.year), strip: s.strips && s.strips[1] }] };
+}
+
+// ================= FOOTBALL RECALL =================
+const rcYears = () => Object.keys(RECALL[G.rc.list].years).map(Number).sort((a, b) => b - a);
+const rcAns = y => RECALL[G.rc.list].years[y] || [];
+const rcLabel = y => G.rc.list === 'sb' || G.rc.list === 'sbmvp' ? `${y} season / SB ${(rcAns(y)[0] || {}).g || ''}` : G.rc.list === 'pick1' ? `${y} draft` : `${y}`;
+const rcText = a => G.rc.list === 'sb' ? a.a.split(' ').slice(-1)[0] : a.a;
+function renderRC() {
+  const R = RECALL[G.rc.list];
+  $('rcList').value = G.rc.list;
+  const ys = rcYears();
+  $('rcStart').innerHTML = ys.map(y => `<option value="${y}" ${y === (G.rc.start || ys[0]) ? 'selected' : ''}>${y}</option>`).join('');
+  $('rcA').innerHTML = teamOpts(G.rc.a); $('rcB').innerHTML = teamOpts(G.rc.b);
+  $('rcSrc').innerHTML = `Source: <a href="${R.src[1]}" target="_blank">${esc(R.src[0])} (Wikipedia)</a>, which cites <a href="${R.src[2]}" target="_blank">Pro Football Reference</a>.`;
+  const y = G.rc.year;
+  $('rcKey').innerHTML = `<table class="tbl"><tr><th>Year</th><th>Answer</th><th></th></tr>` + ys.map(yy => `<tr class="${yy === y ? 'tgt' : ''}"><td>${rcLabel(yy)}</td><td>${rcAns(yy).map(a => esc(a.a)).join(' / ')}</td><td class="mut">${esc(rcAns(yy).map(a => a.t || a.sc || '').join(' / '))}</td></tr>`).join('') + '</table>';
+  const turnT = G.rc[G.rc.turn ? 'b' : 'a'];
+  $('rcNow').innerHTML = G.rc.over ? `<div class="big-q">${esc(TEAM[G.rc.over.win].nick)} win</div><div class="mut">${G.rc.chain.length} in a row before the miss</div>`
+    : y ? `<div class="mut">${turnT ? esc(TEAM[turnT].city + ' ' + nick(turnT)) : '-'} - name the</div><div class="big-q">${esc(rcLabel(y))}</div><div class="ans">${rcAns(y).map(a => esc(a.a)).join('  or  ')}</div><div class="mut">${G.rc.chain.length} answered so far</div>` : '<span class="mut">Pick two teams and press Start.</span>';
+  setTimeout(() => { const t = $('rcKey').querySelector('.tgt'); t && t.scrollIntoView({ block: 'center' }); }, 0);
+}
+$('rcList').onchange = e => { G.rc.list = e.target.value; G.rc.start = null; renderAll(); };
+$('rcStart').onchange = e => { G.rc.start = +e.target.value; save(); };
+$('rcA').onchange = e => { G.rc.a = e.target.value || null; renderAll(); };
+$('rcB').onchange = e => { G.rc.b = e.target.value || null; renderAll(); };
+$('rcGo').onclick = () => { if (!G.rc.a || !G.rc.b) return flash('Pick both teams.', 'warn'); snap(); G.rc.year = G.rc.start || rcYears()[0]; G.rc.chain = []; G.rc.turn = 0; G.rc.over = null; G.rc.prompt = null; G.rc.on = true; G.air.main = true; renderAll(); };
+function rcNext() { const ys = rcYears(); const i = ys.indexOf(G.rc.year); return ys[i + 1] ?? null; }
+function rcYes() { if (!G.rc.year || G.rc.over) return; snap(); const y = G.rc.year; G.rc.chain.push({ y, a: rcAns(y).map(rcText).join(' / '), by: G.rc.turn }); G.rc.prompt = null; G.rc.year = rcNext(); G.rc.turn = 1 - G.rc.turn; renderAll(); }
+function rcNo() {
+  if (!G.rc.year || G.rc.over) return; snap();
+  const loser = G.rc[G.rc.turn ? 'b' : 'a'], win = G.rc[G.rc.turn ? 'a' : 'b'];
+  G.rc.prompt = { y: G.rc.year, a: rcAns(G.rc.year).map(rcText).join(' / '), tone: 'bad' };
+  G.rc.over = { win, lose: loser }; queuePop(loser, 'Eliminated'); setTimeout(() => queuePop(win, 'Advances', 'safe'), 50); renderAll();
+}
+$('rcYes').onclick = rcYes; $('rcNo').onclick = rcNo;
+$('rcShow').onclick = () => { G.rc.on = true; G.air.main = true; renderAll(); };
+function rcView(v) {
+  const R = RECALL[G.rc.list];
+  v.hdr = { round: 'Football Recall', text: `${R.src[0].replace(/^List of /, '')} - go backwards` };
+  if (!G.air.main || !G.rc.on || !G.rc.a) return;
+  const chip = (id, out) => id ? { id, nick: nick(id), label: nick(id), c1: TEAM[id].c1, c2: TEAM[id].c2, score: G.rc.chain.filter(c => G.rc[c.by ? 'b' : 'a'] === id).length } : null;
+  const chain = G.rc.chain.slice(-3).map((c, i, a) => ({ y: c.y, a: c.a, tone: i < a.length - 1 ? 'old' : '' }));
+  const prompt = G.rc.prompt || (G.rc.year ? { y: G.rc.year, a: '?' } : null);
+  v.recall = { key: 'rc-' + G.rc.list + (G.rc.a || '') + (G.rc.b || ''), a: chip(G.rc.a), b: chip(G.rc.b), turn: G.rc.over ? -1 : G.rc.turn, aOut: G.rc.over && G.rc.over.lose === G.rc.a, bOut: G.rc.over && G.rc.over.lose === G.rc.b, chain, prompt };
+}
+
+// ================= SETUP =================
+function renderSetup() {
+  $('setupTbl').innerHTML = `<tr><th></th><th>Team</th><th>Contestant</th><th>Label on air</th><th>In the game</th></tr>` + G.order.map(id => `<tr data-t="${id}"><td>${tLogo(id)}</td><td>${esc(TEAM[id].city + ' ' + TEAM[id].nick)}</td><td><input data-k="rep" value="${esc(G.teams[id].rep)}" size="16"></td><td><input data-k="label" value="${esc(G.teams[id].label)}" placeholder="${esc(TEAM[id].nick)}" size="14"></td><td><input type="checkbox" data-k="in" ${G.teams[id].out ? '' : 'checked'}></td></tr>`).join('');
+  $('srcNotes').innerHTML = `<p><b>Player stats</b>: the jomboytrivia.com Football Pinpoint dataset (${DS.meta.playerCount.toLocaleString()} players, seasons ${FIRST}-${LAST}, data as of ${DS.meta.dataAsOf2026 || DS.meta.generated}). Player ids are Pro Football Reference ids, so every name links to its PFR page.</p>
+    <p><b>Checking</b>: all 19,936 player-seasons with an ESPN id (1983-2026) were compared with ESPN's official season lines; ${Object.keys(window.T32_PATCH).length.toLocaleString()} seasons that differed use ESPN's numbers (marked "corrected to ESPN"). nflverse was used as an early second check, but it shares errors with the dataset (e.g. Tony Gonzalez 2000), so ESPN is the referee. Pinpoint ranks stay exactly as jomboytrivia.com has them; the value shown on air is the corrected one.</p>
+    <p><b>Recall lists</b>: Wikipedia tables pulled 2026-11-25, each citing PFR / the NFL Record &amp; Fact Book. Super Bowl champions cross-checked against the Super Bowl MVP table (every game matches except Super Bowl V, where MVP Chuck Howley was on the losing Cowboys).</p>
+    <p><b>Not in the data</b>: games started, Approximate Value and YAC (type those from PFR); targets before 1992 and 2003-2005.</p>`;
+}
+$('setupTbl').onchange = e => { const tr = e.target.closest('tr[data-t]'); if (!tr) return; snap(); const t = G.teams[tr.dataset.t], k = e.target.dataset.k; if (k === 'in') t.out = !e.target.checked; else t[k] = e.target.value; renderAll(); };
+$('allIn').onclick = () => { snap(); G.order.forEach(id => G.teams[id].out = false); renderAll(); };
+$('popAlive').onclick = () => { const id = activeTeam(); id && queuePop(id, 'Still alive', 'safe'); };
+$('popElim').onclick = () => { const id = activeTeam(); id && queuePop(id, 'Eliminated'); };
+$('exportBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(G, null, 1)], { type: 'application/json' })); a.download = `nfl32-show-${new Date().toISOString().slice(0, 10)}.json`; a.click(); };
+$('importFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { snap(); G = Object.assign(fresh(), JSON.parse(await f.text())); renderAll(); flash('Show file loaded.'); } catch { flash("That file didn't load.", 'bad'); } };
+$('wipe').onclick = () => { if (!confirm('Start over? This clears every round (you can still Undo).')) return; snap(); const room = G.room, lay = G.lay; G = fresh(); G.room = room; G.lay = lay; BEST = null; renderAll(); };
+
+// ================= lineup (left) =================
+const activeKey = () => ({ pp: 'pp', dr: 'dr', tt: 'tt', rr: 'rr' })[G.tab];
+function activeTeam() { const k = activeKey(); return k ? G[k].active : null; }
+function setActive(id) { const k = activeKey(); if (!k) return; G[k].active = id; if (k === 'pp') G.pp.onclock = false; renderAll(); }
+function leftBadge(id) {
+  if (G.tab === 'pp' && G.pp.list) { const s = ppStatus()[id], p = G.pp.picks[id]; if (!p) return '<span class="st wait">-</span>'; return `<span class="st ${s.tone === 'wait' ? 'wait' : s.tone}">${p.rev ? (p.bust ? 'X' : '#' + p.dr) : '?'}</span>`; }
+  if (G.tab === 'dr') return `<span class="st in">${drTotal(id)}</span>`;
+  if (G.tab === 'tt') return `<span class="st in">${G.tt.totals[id] || 0}</span>`;
+  if (G.tab === 'rr') { const s = G.rr.scores[id]; return `<span class="st in">${s ? s.r : 0}</span>`; }
+  return G.teams[id].out ? '<span class="st out">out</span>' : '';
+}
+function renderLeft() {
+  const act = activeTeam();
+  const ids = G.tab === 'pp' ? G.order : G.order.filter(id => !G.teams[id].out).concat(G.order.filter(id => G.teams[id].out));
+  $('leftSub').textContent = `${alive().length} of 32 still in`;
+  $('teamList').innerHTML = ids.map((id, i) => { const t = TEAM[id], out = G.tab === 'pp' ? (G.pp.list && ppStatus()[id].tone === 'out') : G.teams[id].out;
+    return `<div class="tm ${id === act ? 'act' : ''} ${out ? 'out' : ''}" draggable="true" data-t="${id}" style="--c1:${t.c1}"><span class="ix">${i + 1}</span><img src="${T32.logo(id)}" alt=""><span class="n">${esc(t.nick)}${G.teams[id].rep ? `<span class="r">${esc(G.teams[id].rep)}</span>` : ''}</span>${leftBadge(id)}</div>`; }).join('');
+}
+$('teamList').onclick = e => { const d = e.target.closest('[data-t]'); if (d) setActive(d.dataset.t); };
+let dragId = null;
+$('teamList').ondragstart = e => { const d = e.target.closest('[data-t]'); dragId = d && d.dataset.t; d && d.classList.add('drag'); };
+$('teamList').ondragover = e => e.preventDefault();
+$('teamList').ondrop = e => { e.preventDefault(); const d = e.target.closest('[data-t]'); if (!d || !dragId || d.dataset.t === dragId) return; snap(); const o = G.order.filter(x => x !== dragId); o.splice(o.indexOf(d.dataset.t), 0, dragId); G.order = o; dragId = null; renderAll(); };
+$('teamList').ondragend = () => { dragId = null; renderLeft(); };
+$('shuffle').onclick = () => { snap(); const o = G.order.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } G.order = o; renderAll(); };
+$('az').onclick = () => { snap(); G.order = G.order.slice().sort((a, b) => (TEAM[a].city + TEAM[a].nick).localeCompare(TEAM[b].city + TEAM[b].nick)); renderAll(); };
+
+// ================= view + publish =================
+function scoreTicker() {
+  const ids = alive();
+  if (G.tab === 'dr') return { title: 'Draft', items: ids.slice().sort((a, b) => drTotal(b) - drTotal(a)).map(id => ({ team: id, txt: String(drTotal(id)) })) };
+  if (G.tab === 'tt') return { title: 'Off (low wins)', items: ids.slice().sort((a, b) => (G.tt.totals[a] || 0) - (G.tt.totals[b] || 0)).map(id => ({ team: id, txt: String(G.tt.totals[id] || 0) })) };
+  if (G.tab === 'rr') return { title: 'Roster Roulette', items: ids.slice().sort((a, b) => ((G.rr.scores[b] || {}).r || 0) - ((G.rr.scores[a] || {}).r || 0)).map(id => ({ team: id, txt: String((G.rr.scores[id] || {}).r || 0) })) };
+  if (G.tab === 'fd') return { title: 'Family Feud', items: [G.fd.a, G.fd.b].filter(Boolean).map((id, i) => ({ team: id, txt: String(i ? G.fd.sb : G.fd.sa) })) };
+  return null;
+}
+function buildView() {
+  const v = { lay: G.lay };
+  ({ pp: ppView, dr: drView, tt: ttView, fd: fdView, rr: rrView, rc: rcView })[G.tab]?.(v);
+  if (G.tk !== 'off') {
+    if (G.tab === 'pp' && G.pp.list && G.tk !== 'scores') v.ticker = ppTicker();
+    else if (G.tk === 'scores') v.ticker = scoreTicker();
+    else if (G.tk === 'out') v.ticker = { title: 'Eliminated', tone: 'out', items: G.order.filter(id => G.teams[id].out).map(id => ({ team: id, tone: 'out' })) };
+    else v.ticker = { title: G.tk === 'safe' ? 'Still alive' : 'The field', tone: 'safe', items: (G.tk === 'safe' ? alive() : G.order).map(id => ({ team: id, tone: G.teams[id].out ? 'out' : 'safe' })) };
+  }
+  if (pop) v.pop = pop;
+  return v;
+}
+const preview = T32.createStage($('pvHost'));
+(() => { const fit = () => { const w = $('pvBox').clientWidth; $('pvHost').style.transform = `scale(${w / 1920})`; }; fit(); new ResizeObserver(fit).observe($('pvBox')); })();
+const send = T32.publisher(T32.hubOf(new URLSearchParams(location.search)), () => G.room, (msg, cls) => { $('status').textContent = msg; $('status').className = cls; });
+let lastSig = '', pubT = null;
+function publish() {
+  const v = buildView();
+  preview.render(v);
+  const sig = JSON.stringify(v);
+  if (sig === lastSig) return;
+  clearTimeout(pubT);
+  pubT = setTimeout(() => { lastSig = sig; send({ app: 't32', seq: Date.now(), v }); }, 120);
+}
+
+// ================= top bar + keys =================
+$('room').value = G.room;
+$('room').onchange = e => { G.room = e.target.value.trim() || 't32'; lastSig = ''; save(); publish(); };
+const dispUrl = () => new URL(`display.html?room=${encodeURIComponent(G.room)}`, location.href).href;
+$('copyUrl').onclick = async () => { try { await navigator.clipboard.writeText(dispUrl()); flash('Copied: ' + dispUrl()); } catch { prompt('OBS browser source URL (1920x1080):', dispUrl()); } };
+$('openDisp').onclick = () => window.open(dispUrl() + '&bg', 't32disp', 'width=960,height=560');
+$('tkMode').onchange = e => { G.tk = e.target.value; renderAll(); };
+['layX', 'layB', 'layS'].forEach(k => $(k).onchange = e => { G.lay[{ layX: 'x', layB: 'b', layS: 's' }[k]] = +e.target.value || (k === 'layS' ? 100 : 0); renderAll(); });
+$('clearAir').onclick = () => { G.air.main = !G.air.main; renderAll(); };
+$('undo').onclick = () => { const s = undoStack.pop(); if (!s) return flash('Nothing to undo.'); G = JSON.parse(s); BEST = null; renderAll(); };
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { G.tab = b.dataset.tab; G.air.main = true; renderAll(); });
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !typing) { e.preventDefault(); $('undo').click(); return; }
+  if (e.key === 'Escape') { G.air.main = false; renderAll(); return; }
+  if (typing && !(e.key === ' ' && G.tab === 'pp' && document.activeElement === $('ppSearch') && !$('ppSearch').value)) return;
+  if (e.key === ' ' && G.tab === 'pp') { e.preventDefault(); ppReveal(); }
+  else if (G.tab === 'fd' && (e.key === 'x' || e.key === 'X')) fdStrike();
+  else if (G.tab === 'fd' && /^[1-8]$/.test(e.key)) { const b = $('fdBoard').querySelector(`[data-i="${+e.key - 1}"]`); b && b.click(); }
+  else if (G.tab === 'rc' && (e.key === 'c' || e.key === 'C')) rcYes();
+  else if (G.tab === 'rc' && (e.key === 'w' || e.key === 'W')) rcNo();
+});
+
+function renderAll() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('sel', b.dataset.tab === G.tab));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('sel', p.dataset.pane === G.tab));
+  $('tkMode').value = G.tk; $('layX').value = G.lay.x; $('layB').value = G.lay.b; $('layS').value = G.lay.s;
+  $('clearAir').textContent = G.air.main ? 'Clear lower third' : 'Bring lower third back';
+  $('clearAir').classList.toggle('on', !G.air.main);
+  renderLeft();
+  ({ pp: renderPP, dr: renderDR, tt: renderTT, fd: renderFD, rr: renderRR, rc: renderRC, setup: renderSetup })[G.tab]?.();
+  save(); publish();
+}
+renderAll();
+if (G.tab === 'dr') setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 50);
+document.querySelector('[data-tab="dr"]').addEventListener('click', () => { if (!BEST) setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 30); });
+window.__t32 = { get G() { return G; }, buildView, ppStatus, drBestBoard };
+})();
+</script>
+</body>
+</html>

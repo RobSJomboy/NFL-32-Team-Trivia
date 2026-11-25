@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NFL 32 Team Trivia - Display</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Graduate&display=block" rel="stylesheet">
+<link rel="stylesheet" href="t32.css?v=1">
+<style>
+  html, body { margin:0; height:100%; background:transparent; overflow:hidden; }
+  #wrap { position:fixed; inset:0; }
+  #host { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; }
+  #standby { position:fixed; left:40px; bottom:40px; font:600 22px/1.4 system-ui, sans-serif; color:#fff; background:rgba(8,45,87,.92);
+    border-left:6px solid #19b2ec; padding:14px 20px; max-width:760px; }
+  #standby b { color:#19b2ec; }
+  body.bg { background:#35503f; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="host"></div></div>
+<div id="standby"></div>
+<script src="t32.js?v=1"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const room = (params.get('room') || 't32').trim();
+  const hub = T32.hubOf(params);
+  if (params.has('bg')) document.body.classList.add('bg');
+  const host = document.getElementById('host');
+  const stage = T32.createStage(host);
+  T32.fitStage(host);
+  const standby = document.getElementById('standby');
+  standby.innerHTML = `<b>NFL 32 Team Trivia display</b> &middot; room <b>${T32.esc(room)}</b><br>Waiting for the control page. Open it with the same room and press anything; this note goes away on the first update.`;
+  // A browser source that isn't being drawn freezes the animation clock; paint end states instead of invisible entrances.
+  (() => { let last = -1, stalls = 0; setInterval(() => { const t = document.timeline ? document.timeline.currentTime : performance.now();
+    if (t === last) { if (++stalls >= 2) document.documentElement.classList.add('no-anim'); } else { stalls = 0; document.documentElement.classList.remove('no-anim'); } last = t; }, 700); })();
+  let seq = 0;
+  function apply(S) {
+    if (!S || typeof S !== 'object' || S.app !== 't32' || !S.seq || S.seq <= seq) return;
+    seq = S.seq;
+    standby.style.display = 'none';
+    stage.render(S.v);
+  }
+  if (location.hash.startsWith('#s=')) { try { apply(JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))))); } catch {} }
+  T32.subscribe(hub, room, apply);
+</script>
+</body>
+</html>
