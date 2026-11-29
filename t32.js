@@ -206,7 +206,7 @@ window.T32 = (() => {
     const base = opts.base || '';
     host.innerHTML = `<div class="t32-stage" style="width:${W}px;height:${H}px">
       <div class="t32-stack"><div class="t32-l" data-l="pop"></div><div class="t32-l" data-l="hdr"></div><div class="t32-l" data-l="main"></div></div>
-      <div class="t32-l t32-tick" data-l="ticker"></div></div>`;
+      <div class="t32-l t32-bug" data-l="bug"></div><div class="t32-l t32-tick" data-l="ticker"></div></div>`;
     const stage = host.firstElementChild, stack = stage.querySelector('.t32-stack');
     const L = k => stage.querySelector(`[data-l="${k}"]`);
     const keys = {};
@@ -258,13 +258,14 @@ window.T32 = (() => {
     }
     // --- family feud ---
     function feudHTML(v) {
+      const n = v.answers.length, rows = Math.max(1, Math.ceil(n / 2));
       const slots = v.answers.map((a, i) => a.shown
-        ? `<div class="fd-slot on"><span class="fd-a" data-fit="210">${esc(a.a)}</span><span class="fd-p">${esc(a.p)}</span></div>`
+        ? `<div class="fd-slot on"><span class="fd-a" data-fit="440">${esc(a.a)}</span><span class="fd-p">${esc(a.p)}</span></div>`
         : `<div class="fd-slot"><span class="fd-n">${i + 1}</span></div>`).join('');
-      const cols = v.answers.length > 4 ? 4 : v.answers.length;
-      return `<div class="feud"><div class="fd-side">${teamChip(v.a, v.turn === 0 ? 'act' : '')}</div>
-        <div class="fd-mid"><div class="fd-bank"><span>BANK</span><b>${esc(v.bank)}</b></div><div class="fd-grid" style="grid-template-columns:repeat(${cols},1fr)">${slots}</div></div>
-        <div class="fd-side">${teamChip(v.b, v.turn === 1 ? 'act' : '')}</div>
+      const side = (t, act) => t ? `<div class="fd-team ${act ? 'act' : ''}" style="--c1:${t.c1};--c2:${t.c2}"><img src="${LG(t.id)}" alt=""><span>${esc(t.label || t.nick)}</span><b>${esc(t.score ?? 0)}</b></div>` : '<div class="fd-team empty"></div>';
+      return `<div class="feud"><div class="fd-top">${side(v.a, v.turn === 0)}<div class="fd-bank"><span>BANK</span><b>${esc(v.bank)}</b></div>${side(v.b, v.turn === 1)}</div>
+        ${v.q ? `<div class="fd-q" data-fit="1160">${esc(v.q)}</div>` : ''}
+        <div class="fd-grid" style="grid-template-rows:repeat(${rows},78px)">${slots}</div>
         ${v.x ? `<div class="fd-x" data-x="${v.xKey}">${'<i>X</i>'.repeat(v.x)}</div>` : ''}</div>`;
     }
     // --- football recall ---
@@ -284,25 +285,42 @@ window.T32 = (() => {
         <div class="db-total"><span>TOTAL</span><b>${esc(v.total)}</b></div></div>`;
     }
     // --- ticker ---
-    function tickerHTML(v) {
-      const items = v.items.map(it => { const t = TEAM[it.team]; return `<span class="tk-i tone-${it.tone || ''}"><img src="${LG(it.team)}" alt=""><b>${esc(t ? t.nick : it.team)}</b>${it.txt ? `<em>${esc(it.txt)}</em>` : ''}</span>`; }).join('');
-      return `<div class="tick tk-${v.tone || 'safe'}"><div class="tk-lab"><img src="${LG('')}" alt=""><span>${esc(v.title)}</span></div><div class="tk-track"><div class="tk-run">${items}<span class="tk-gap"></span>${items}<span class="tk-gap"></span></div></div></div>`;
+    function tickerItems(v) {
+      const items = v.items.map(it => { const t = TEAM[it.team]; return `<span class="tk-i tone-${it.tone || ''}"><img src="${LG(it.team)}" alt=""><b>${esc(t ? t.nick : it.team)}</b>${it.who ? `<i>${esc(it.who)}</i>` : ''}${it.txt ? `<em>${esc(it.txt)}</em>` : ''}</span>`; }).join('');
+      return `${items}<span class="tk-gap"></span>${items}<span class="tk-gap"></span>`;
     }
-    function runTicker(el) {
+    function tickerHTML(v) {
+      return `<div class="tick tk-${v.tone || 'safe'}"><div class="tk-lab"><img src="${LG('')}" alt=""><span>${esc(v.title)}</span></div><div class="tk-track"><div class="tk-run">${tickerItems(v)}</div></div></div>`;
+    }
+    function runTicker(el, progress = 0) {
       const run = el.querySelector('.tk-run'); if (!run) return;
       requestAnimationFrame(() => {
         const w = run.scrollWidth / 2; if (!w) return;
         run.getAnimations().forEach(a => a.cancel());
-        run.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-w}px)` }], { duration: Math.max(8000, w / 95 * 1000), iterations: Infinity });
+        const dur = Math.max(8000, w / 95 * 1000);
+        const a = run.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-w}px)` }], { duration: dur, iterations: Infinity });
+        a.currentTime = progress * dur;
       });
+    }
+    function tickerProgress(el) {
+      const run = el && el.querySelector('.tk-run'); const a = run && run.getAnimations()[0];
+      if (!a || !a.effect) return 0; const d = a.effect.getTiming().duration; return d ? ((a.currentTime || 0) % d) / d : 0;
     }
 
     function render(view) {
       view = view || {};
       const lay = view.lay || {};
-      stack.style.left = (72 + (+lay.x || 0)) + 'px';
-      stack.style.bottom = ((view.ticker && view.ticker.items && view.ticker.items.length ? 92 : 56) + (+lay.b || 0)) + 'px';
-      stack.style.transform = `scale(${(+lay.s || 100) / 100})`;
+      const tkOn = view.ticker && view.ticker.items && view.ticker.items.length;
+      const sc = (+lay.s || 100) / 100, x = +lay.x || 0, y = +lay.y || 0;
+      if (lay.mode === 'c') {
+        stack.classList.add('ctr');
+        Object.assign(stack.style, { left: '50%', top: '50%', bottom: 'auto', transformOrigin: '50% 50%', transform: `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${sc})` });
+      } else {
+        stack.classList.remove('ctr');
+        Object.assign(stack.style, { left: (72 + x) + 'px', top: 'auto', bottom: ((tkOn ? 92 : 56) - y) + 'px', transformOrigin: '0 100%', transform: `scale(${sc})` });
+      }
+      const B = view.bug;
+      swap('bug', B ? 'bug:' + B.text : null, B ? `<div class="bug"><img src="${LG('')}" alt=""><span>${esc(B.text)}</span></div>` : '');
       const P = view.pop;
       swap('pop', P ? P.key : null, P ? `<div class="pop tone-${P.tone || 'out'}" style="--c1:${TEAM[P.team] ? TEAM[P.team].c1 : NAVY}"><img src="${LG(P.team)}" alt=""><span class="pop-team">${esc(P.name)}</span><span class="pop-word">${esc(P.word)}</span></div>` : '');
       const Hd = view.hdr;
@@ -315,9 +333,21 @@ window.T32 = (() => {
       else if (M[0] === 'recall') swap('main', 'recall:' + M[1].key, recallHTML(M[1]));
       else swap('main', 'board:' + M[1].key, boardHTML(M[1]));
       const T = view.ticker;
-      const tk = T && T.items && T.items.length ? T : null;
-      const el = swap('ticker', tk ? 'tk:' + tk.title + ':' + tk.items.map(i => i.team + i.txt).join(',') : null, tk ? tickerHTML(tk) : '');
-      if (el && keys._tk !== keys.ticker) { keys._tk = keys.ticker; runTicker(el.parentElement); }
+      const tk = tkOn ? T : null, tkL = L('ticker');
+      const tkKey = tk ? 'tk:' + tk.tone + ':' + tk.title : null;
+      const sig = tk ? JSON.stringify(tk.items) : '';
+      if (tk && keys.ticker === tkKey && tkL.firstElementChild) {
+        if (sig !== keys._tksig) { // same ticker, new names: fade the strip out, swap, fade back in where it was
+          keys._tksig = sig;
+          const run = tkL.querySelector('.tk-run'), prog = tickerProgress(tkL);
+          run.style.transition = 'opacity .35s ease'; run.style.opacity = '0';
+          clearTimeout(tkL._ft); tkL._ft = setTimeout(() => { run.innerHTML = tickerItems(tk); tkL._html = null; runTicker(tkL, prog); run.style.opacity = '1'; }, 360);
+        }
+      } else {
+        const el = swap('ticker', tkKey, tk ? tickerHTML(tk) : '');
+        keys._tksig = sig;
+        if (el) runTicker(tkL);
+      }
     }
     return { render, el: stage };
   }

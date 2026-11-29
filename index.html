@@ -34,7 +34,12 @@
   #top img { width:40px; height:40px; }
   #top .ttl { font:800 24px/1 'Barlow Condensed'; letter-spacing:.02em; text-transform:uppercase; }
   #top label { font-size:12.5px; color:#bcd3ea; display:flex; gap:5px; align-items:center; }
+  #top input, #top select, #top button { color:#111; background:#fff; }
   #top input, #top select { padding:2px 6px; }
+  #top select#gameSel { font:700 15px/1 'Barlow Condensed'; text-transform:uppercase; padding:4px 8px; }
+  #top button.on { background:var(--sky); color:#062440; }
+  #pvBox { cursor:grab; } #pvBox.drag { cursor:grabbing; }
+  #tabs { display:none !important; }
   #status { font-size:12.5px; padding:3px 8px; border-radius:3px; background:#244a72; }
   #status.ok { background:#1d6b40; } #status.bad { background:#9a1d23; }
   #top button { padding:3px 9px; }
@@ -109,11 +114,15 @@
   <span id="status">not sent yet</span>
   <button id="copyUrl" title="Copy the OBS browser-source URL (1920x1080)">Copy display URL</button>
   <button id="openDisp">Open display</button>
+  <label>Game on screen <select id="gameSel"><option value="pp">Pinpoint</option><option value="dr">Stat Draft</option><option value="tt">Triple Threat</option><option value="fd">Family Feud</option><option value="rr">Roster Roulette</option><option value="rc">Football Recall</option><option value="setup">- Teams &amp; setup -</option></select></label>
   <span style="flex:1"></span>
   <label>Ticker <select id="tkMode"><option value="off">off</option><option value="safe">Safe</option><option value="out">Eliminated</option><option value="all">Everyone</option><option value="scores">Round scores</option></select></label>
-  <label>Graphics x <input id="layX" type="number" step="10"></label>
-  <label>up <input id="layB" type="number" step="10"></label>
+  <label><input type="checkbox" id="bugOn"> Title top-left</label>
+  <label>Position <select id="layMode"><option value="c">Center</option><option value="bl">Bottom left</option></select></label>
+  <label>x <input id="layX" type="number" step="10"></label>
+  <label>y <input id="layY" type="number" step="10"></label>
   <label>size % <input id="layS" type="number" step="5"></label>
+  <button id="layReset" title="Put this game back to its default spot">Reset spot</button>
   <button id="clearAir" title="Esc">Clear lower third</button>
   <button id="undo" title="Ctrl/Cmd+Z">Undo</button>
 </div>
@@ -292,7 +301,7 @@
   </div>
 
   <div id="right">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px"><b>On air</b><span class="mut">what OBS shows</span></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><b>On air</b><span class="mut">drag to move, scroll to resize (this game only)</span></div>
     <div id="pvBox"><div id="pvHost"></div></div>
     <div id="log"></div>
   </div>
@@ -347,7 +356,7 @@ const DR_DEFAULT = [
   { pos:'FLEX', allow:['RB','WR','TE','FB','HB'], metric:'av', thr:5, label:'Seasons with 5+ AV', best:{ name:'Jerry Rice', n:18, note:'from the show\'s Best Board - not in the dataset' } },
 ];
 const fresh = () => ({
-  room: 't32', lay: { x: 0, b: 0, s: 100 }, tab: 'pp', tk: 'off',
+  room: 't32', lays: {}, bug: true, tab: 'pp', tk: 'off',
   order: TEAMS.map(t => t.id), teams: Object.fromEntries(TEAMS.map(t => [t.id, { rep: '', label: '', out: false }])),
   pp: { list: null, picks: {}, keep: 16, active: null, cur: null, autoElim: true, popSec: 4, onclock: false, elimShown: [] },
   dr: { slots: JSON.parse(JSON.stringify(DR_DEFAULT)), slot: 0, active: null, picks: {}, unique: true, air: 'stat', cur: null },
@@ -359,6 +368,8 @@ const fresh = () => ({
 });
 let G;
 try { G = Object.assign(fresh(), JSON.parse(localStorage.getItem(LSK) || 'null') || {}); } catch { G = fresh(); }
+if (!G.lays) G.lays = {};
+if (G.lay) { G.lays.pp = { mode: 'bl', x: G.lay.x || 0, y: -(G.lay.b || 0), s: G.lay.s || 100 }; delete G.lay; }
 for (const t of TEAMS) if (!G.teams[t.id]) G.teams[t.id] = { rep: '', label: '', out: false };
 const undoStack = [];
 function snap() { undoStack.push(JSON.stringify(G)); if (undoStack.length > 60) undoStack.shift(); }
@@ -366,6 +377,9 @@ function save() { try { localStorage.setItem(LSK, JSON.stringify(G)); } catch {}
 let pop = null; const popQ = []; let popT = null;
 
 // ---------------- helpers ----------------
+const LAY_DEF = g => ({ mode: g === 'pp' ? 'bl' : 'c', x: 0, y: 0, s: 100 });
+const curLay = () => { const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab; return G.lays[g] || (G.lays[g] = LAY_DEF(g)); };
+const GAME_NAME = { pp: 'Pinpoint', dr: 'Stat Draft', tt: 'Triple Threat', fd: 'Family Feud', rr: 'Roster Roulette', rc: 'Football Recall' };
 const nick = id => (G.teams[id] && G.teams[id].label) || TEAM[id].nick;
 const topLine = id => { const t = TEAM[id], r = G.teams[id].rep; return `${t.city} ${nick(id)}` + (r ? '  /  ' + r : ''); };
 const alive = () => G.order.filter(id => !G.teams[id].out);
@@ -452,9 +466,9 @@ function ppView(v) {
 function ppTicker() {
   const st = ppStatus();
   const sc = id => ppScore(id) ?? -1;
-  if (G.tk === 'out') return { title: 'Eliminated', tone: 'out', items: G.order.filter(id => st[id].tone === 'out').sort((a, b) => sc(b) - sc(a)).map(id => ({ team: id, tone: 'out', txt: G.pp.picks[id].bust ? 'X' : '#' + G.pp.picks[id].dr })) };
-  if (G.tk === 'safe') return { title: 'Safe', tone: 'safe', items: G.order.filter(id => st[id].tone === 'safe' || st[id].tone === 'in').sort((a, b) => sc(b) - sc(a)).map(id => ({ team: id, tone: st[id].tone === 'safe' ? 'safe' : 'bubble', txt: '#' + G.pp.picks[id].dr })) };
-  return { title: 'Standings', tone: 'safe', items: G.order.slice().sort((a, b) => sc(b) - sc(a)).map(id => ({ team: id, tone: st[id].tone, txt: ppScore(id) == null ? '-' : G.pp.picks[id].bust ? 'X' : '#' + G.pp.picks[id].dr })) };
+  if (G.tk === 'out') return { title: 'Eliminated', tone: 'out', items: G.order.filter(id => st[id].tone === 'out').sort((a, b) => sc(b) - sc(a)).map(id => ({ team: id, tone: 'out', who: G.pp.picks[id].name, txt: G.pp.picks[id].bust ? (G.pp.picks[id].over ? '#' + G.pp.picks[id].over.replace(/^#/, '') : 'X') : '#' + G.pp.picks[id].dr })) };
+  if (G.tk === 'safe') return { title: 'Safe', tone: 'safe', items: G.order.filter(id => st[id].tone === 'safe' || st[id].tone === 'in').sort((a, b) => sc(b) - sc(a)).map(id => ({ team: id, tone: st[id].tone === 'safe' ? 'safe' : 'bubble', who: G.pp.picks[id].name, txt: '#' + G.pp.picks[id].dr })) };
+  return { title: 'Standings', tone: 'safe', items: G.order.slice().sort((a, b) => sc(b) - sc(a)).map(id => ({ team: id, tone: st[id].tone, who: ppScore(id) == null ? '' : G.pp.picks[id].name, txt: ppScore(id) == null ? '-' : G.pp.picks[id].bust ? 'X' : '#' + G.pp.picks[id].dr })) };
 }
 function setPPList(L) { snap(); G.pp.list = L; G.pp.picks = {}; G.pp.cur = null; G.pp.elimShown = []; G.pp.active = G.order[0]; log('List loaded: ' + L.title); renderAll(); }
 function listFromSpec(spec, title) {
@@ -764,7 +778,7 @@ function ttView(v) {
 $('fdLoad').onclick = () => {
   const ans = $('fdA').value.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => { const m = l.split('|'); return { a: m[0].trim(), p: +(m[1] || '').trim() || 0, shown: false }; }).sort((a, b) => b.p - a.p).slice(0, 8);
   if (!ans.length) return flash('Type the answers first: answer | points', 'warn');
-  snap(); G.fd.q = $('fdQ').value.trim(); G.fd.raw = $('fdA').value; G.fd.answers = ans; G.fd.bank = 0; G.fd.x = 0; G.fd.on = true; G.air.main = true; renderAll();
+  snap(); G.fd.q = $('fdQ').value.trim(); G.fd.raw = $('fdA').value; G.fd.answers = ans; if (!G.fd.a) G.fd.a = alive()[0] || null; if (!G.fd.b) G.fd.b = alive().find(id => id !== G.fd.a) || null; G.fd.bank = 0; G.fd.x = 0; G.fd.on = true; G.air.main = true; renderAll();
 };
 ['fdTA', 'fdTB'].forEach(k => $(k).onchange = e => { G.fd[k === 'fdTA' ? 'a' : 'b'] = e.target.value || null; renderAll(); });
 $('fdBoard').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; snap(); const a = G.fd.answers[+b.dataset.i]; a.shown = !a.shown; G.fd.bank += a.shown ? a.p : -a.p; G.fd.on = true; G.air.main = true; renderAll(); };
@@ -772,8 +786,9 @@ function fdStrike() { snap(); G.fd.x = Math.min(3, G.fd.x + 1); G.fd.xKey = Date
 $('fdStrike').onclick = fdStrike;
 $('fdClearX').onclick = () => { G.fd.x = 0; G.fd.xKey = 0; renderAll(); };
 $('fdTurn').onclick = () => { G.fd.turn = 1 - G.fd.turn; renderAll(); };
-$('fdAwA').onclick = () => { snap(); G.fd.sa += G.fd.bank; G.fd.bank = 0; renderAll(); };
-$('fdAwB').onclick = () => { snap(); G.fd.sb += G.fd.bank; G.fd.bank = 0; renderAll(); };
+function fdAward(side) { if (!G.fd.bank) return flash('The bank is empty - flip some answers first.', 'warn'); snap(); const pts = G.fd.bank; G.fd[side ? 'sb' : 'sa'] += pts; G.fd.bank = 0; G.fd.on = true; G.air.main = true; const t = G.fd[side ? 'b' : 'a']; flash(`${pts} points to ${t ? TEAM[t].nick : side ? 'the right' : 'the left'}.`); log(`Feud: ${pts} to ${t ? TEAM[t].nick : side ? 'right' : 'left'}`); renderAll(); }
+$('fdAwA').onclick = () => fdAward(0);
+$('fdAwB').onclick = () => fdAward(1);
 $('fdShow').onclick = () => { G.fd.on = true; G.air.main = true; renderAll(); };
 $('fdScoreReset').onclick = () => { snap(); G.fd.sa = G.fd.sb = 0; renderAll(); };
 function renderFD() {
@@ -784,10 +799,9 @@ function renderFD() {
   $('fdScores').innerHTML = `${G.fd.a ? esc(TEAM[G.fd.a].nick) : 'Left'} <b>${G.fd.sa}</b> &nbsp; ${G.fd.b ? esc(TEAM[G.fd.b].nick) : 'Right'} <b>${G.fd.sb}</b>`;
 }
 function fdView(v) {
-  v.hdr = { round: 'Family Feud', text: G.fd.q || 'Survey says' };
-  if (!G.air.main || !G.fd.on || !G.fd.answers.length) return;
-  const chip = (id, sc) => id ? { id, nick: nick(id), label: nick(id), c1: TEAM[id].c1, c2: TEAM[id].c2, score: sc } : null;
-  v.feud = { key: 'fd-' + norm(G.fd.q), answers: G.fd.answers.map(a => ({ a: a.a, p: a.p, shown: a.shown })), bank: G.fd.bank, a: chip(G.fd.a, G.fd.sa), b: chip(G.fd.b, G.fd.sb), turn: G.fd.turn, x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey };
+  if (!G.air.main || !G.fd.on || !G.fd.answers.length) { v.hdr = { round: 'Family Feud', text: G.fd.q || 'Survey says' }; return; }
+  const chip = (id, sc) => id ? { id, nick: nick(id), label: nick(id), c1: TEAM[id].c1, c2: TEAM[id].c2, score: sc } : { id: '', label: '', c1: T32.NAVY, c2: T32.SKY, score: sc };
+  v.feud = { key: 'fd-' + norm(G.fd.q), q: G.fd.q, answers: G.fd.answers.map(a => ({ a: a.a, p: a.p, shown: a.shown })), bank: G.fd.bank, a: chip(G.fd.a, G.fd.sa), b: chip(G.fd.b, G.fd.sb), turn: G.fd.turn, x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey };
 }
 
 // ================= ROSTER ROULETTE =================
@@ -924,7 +938,7 @@ $('popAlive').onclick = () => { const id = activeTeam(); id && queuePop(id, 'Sti
 $('popElim').onclick = () => { const id = activeTeam(); id && queuePop(id, 'Eliminated'); };
 $('exportBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(G, null, 1)], { type: 'application/json' })); a.download = `nfl32-show-${new Date().toISOString().slice(0, 10)}.json`; a.click(); };
 $('importFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { snap(); G = Object.assign(fresh(), JSON.parse(await f.text())); renderAll(); flash('Show file loaded.'); } catch { flash("That file didn't load.", 'bad'); } };
-$('wipe').onclick = () => { if (!confirm('Start over? This clears every round (you can still Undo).')) return; snap(); const room = G.room, lay = G.lay; G = fresh(); G.room = room; G.lay = lay; BEST = null; renderAll(); };
+$('wipe').onclick = () => { if (!confirm('Start over? This clears every round (you can still Undo).')) return; snap(); const room = G.room, lays = G.lays; G = fresh(); G.room = room; G.lays = lays; BEST = null; renderAll(); };
 
 // ================= lineup (left) =================
 const activeKey = () => ({ pp: 'pp', dr: 'dr', tt: 'tt', rr: 'rr' })[G.tab];
@@ -963,8 +977,10 @@ function scoreTicker() {
   return null;
 }
 function buildView() {
-  const v = { lay: G.lay };
-  ({ pp: ppView, dr: drView, tt: ttView, fd: fdView, rr: rrView, rc: rcView })[G.tab]?.(v);
+  const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab;
+  const v = { lay: curLay() };
+  ({ pp: ppView, dr: drView, tt: ttView, fd: fdView, rr: rrView, rc: rcView })[g]?.(v);
+  if (G.bug && GAME_NAME[g]) v.bug = { text: GAME_NAME[g] };
   if (G.tk !== 'off') {
     if (G.tab === 'pp' && G.pp.list && G.tk !== 'scores') v.ticker = ppTicker();
     else if (G.tk === 'scores') v.ticker = scoreTicker();
@@ -994,7 +1010,20 @@ const dispUrl = () => new URL(`display.html?room=${encodeURIComponent(G.room)}`,
 $('copyUrl').onclick = async () => { try { await navigator.clipboard.writeText(dispUrl()); flash('Copied: ' + dispUrl()); } catch { prompt('OBS browser source URL (1920x1080):', dispUrl()); } };
 $('openDisp').onclick = () => window.open(dispUrl() + '&bg', 't32disp', 'width=960,height=560');
 $('tkMode').onchange = e => { G.tk = e.target.value; renderAll(); };
-['layX', 'layB', 'layS'].forEach(k => $(k).onchange = e => { G.lay[{ layX: 'x', layB: 'b', layS: 's' }[k]] = +e.target.value || (k === 'layS' ? 100 : 0); renderAll(); });
+['layX', 'layY', 'layS'].forEach(k => $(k).onchange = e => { curLay()[{ layX: 'x', layY: 'y', layS: 's' }[k]] = +e.target.value || (k === 'layS' ? 100 : 0); renderAll(); });
+$('layMode').onchange = e => { const L = curLay(); L.mode = e.target.value; L.x = 0; L.y = 0; renderAll(); };
+$('layReset').onclick = () => { const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab; G.lays[g] = LAY_DEF(g); renderAll(); };
+$('bugOn').onchange = e => { G.bug = e.target.checked; renderAll(); };
+$('gameSel').onchange = e => { if (G.tab !== 'setup') G.lastGame = G.tab; G.tab = e.target.value; if (G.tab !== 'setup') G.lastGame = G.tab; G.air.main = true; renderAll(); if (G.tab === 'dr' && !BEST) setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 30); };
+// drag the graphics around on the preview; wheel resizes
+(() => {
+  const box = $('pvBox'); let d = null;
+  box.addEventListener('pointerdown', e => { if (G.tab === 'setup') return; const L = curLay(); d = { x: e.clientX, y: e.clientY, lx: L.x, ly: L.y, k: 1920 / box.clientWidth }; box.setPointerCapture(e.pointerId); box.classList.add('drag'); });
+  box.addEventListener('pointermove', e => { if (!d) return; const L = curLay(); L.x = Math.round((d.lx + (e.clientX - d.x) * d.k) / 5) * 5; L.y = Math.round((d.ly + (e.clientY - d.y) * d.k) / 5) * 5; $('layX').value = L.x; $('layY').value = L.y; publish(); });
+  const end = () => { if (!d) return; d = null; box.classList.remove('drag'); renderAll(); };
+  box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+  box.addEventListener('wheel', e => { if (G.tab === 'setup') return; e.preventDefault(); const L = curLay(); L.s = Math.max(40, Math.min(200, (L.s || 100) + (e.deltaY < 0 ? 5 : -5))); $('layS').value = L.s; clearTimeout(box._w); publish(); box._w = setTimeout(save, 300); }, { passive: false });
+})();
 $('clearAir').onclick = () => { G.air.main = !G.air.main; renderAll(); };
 $('undo').onclick = () => { const s = undoStack.pop(); if (!s) return flash('Nothing to undo.'); G = JSON.parse(s); BEST = null; renderAll(); };
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { G.tab = b.dataset.tab; G.air.main = true; renderAll(); });
@@ -1013,7 +1042,7 @@ document.addEventListener('keydown', e => {
 function renderAll() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('sel', b.dataset.tab === G.tab));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('sel', p.dataset.pane === G.tab));
-  $('tkMode').value = G.tk; $('layX').value = G.lay.x; $('layB').value = G.lay.b; $('layS').value = G.lay.s;
+  const L = curLay(); $('tkMode').value = G.tk; $('layMode').value = L.mode; $('layX').value = L.x; $('layY').value = L.y; $('layS').value = L.s; $('bugOn').checked = !!G.bug; $('gameSel').value = G.tab;
   $('clearAir').textContent = G.air.main ? 'Clear lower third' : 'Bring lower third back';
   $('clearAir').classList.toggle('on', !G.air.main);
   renderLeft();
