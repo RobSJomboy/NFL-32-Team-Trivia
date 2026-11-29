@@ -30,19 +30,28 @@
   .mut { color:var(--mut); font-size:12.5px; }
   .warn { color:var(--warn); } .bad { color:var(--bad); } .ok { color:var(--ok); }
   /* top bar */
-  #top { display:flex; align-items:center; gap:14px; padding:6px 12px; background:var(--navy2); color:#fff; border-bottom:4px solid var(--sky); flex-wrap:wrap; }
-  #top img { width:40px; height:40px; }
-  #top .ttl { font:800 24px/1 'Barlow Condensed'; letter-spacing:.02em; text-transform:uppercase; }
-  #top label { font-size:12.5px; color:#bcd3ea; display:flex; gap:5px; align-items:center; }
-  #top input, #top select, #top button { color:#111; background:#fff; }
-  #top input, #top select { padding:2px 6px; }
-  #top select#gameSel { font:700 15px/1 'Barlow Condensed'; text-transform:uppercase; padding:4px 8px; }
-  #top button.on { background:var(--sky); color:#062440; }
-  #pvBox { cursor:grab; } #pvBox.drag { cursor:grabbing; }
-  #tabs { display:none !important; }
-  #status { font-size:12.5px; padding:3px 8px; border-radius:3px; background:#244a72; }
+  #top { display:flex; align-items:center; gap:12px; padding:8px 14px; background:var(--navy2); color:#fff; border-bottom:4px solid var(--sky); flex-wrap:wrap; }
+  #top input, #top select, #top button { color:#111; background:#fff; border:1px solid #c5ced8; border-radius:3px; }
+  #top input, #top select { padding:5px 8px; }
+  #top button { padding:5px 11px; }
+  .tb-brand { display:flex; align-items:center; gap:10px; padding-right:6px; }
+  .tb-brand img { width:42px; height:42px; }
+  .tb-brand .ttl { font:800 24px/1 'Barlow Condensed'; letter-spacing:.02em; text-transform:uppercase; }
+  .tb-group { display:flex; align-items:center; gap:8px; padding:5px 10px; background:rgba(255,255,255,.07); border-radius:4px; }
+  .tb-lab { font:400 12px/1 'Graduate', serif; letter-spacing:.06em; color:#9fc3e6; text-transform:uppercase; }
+  #top select#gameSel { font:700 17px/1 'Barlow Condensed'; text-transform:uppercase; min-width:170px; }
+  #top .tb-show { font:800 18px/1 'Barlow Condensed'; letter-spacing:.06em; padding:8px 22px; background:#fff; color:#156b39; border:2px solid #2fb866; }
+  #top .tb-show.live { background:#1d8a4a; color:#fff; border-color:#1d8a4a; }
+  #top .tb-kill { font:800 18px/1 'Barlow Condensed'; letter-spacing:.06em; padding:8px 18px; background:#c8242c; color:#fff; border:2px solid #8f1a20; }
+  #top .tb-kill:hover { background:#e02a33; }
+  #status { font-size:12.5px; padding:5px 8px; border-radius:3px; background:#244a72; color:#fff; }
   #status.ok { background:#1d6b40; } #status.bad { background:#9a1d23; }
-  #top button { padding:3px 9px; }
+  #pvBox { cursor:grab; } #pvBox.drag { cursor:grabbing; }
+  #pvOff { display:none; position:absolute; left:0; right:0; top:0; padding:6px; text-align:center; font:700 13px/1 'Barlow Condensed'; letter-spacing:.08em; background:#c8242c; color:#fff; pointer-events:none; }
+  #pvBox.off #pvOff { display:block; } #pvBox.off #pvHost { opacity:.45; }
+  .pos-card { margin-top:8px; }
+  .pos-card label { font-size:12.5px; display:flex; gap:4px; align-items:center; }
+  #tabs { display:none !important; }
   /* main grid */
   #main { display:grid; grid-template-columns:262px 1fr 560px; min-height:0; }
   #left, #mid, #right { overflow:auto; min-height:0; }
@@ -104,27 +113,31 @@
   .chk { display:flex; gap:4px; flex-wrap:wrap; }
   .chk label { border:1px solid var(--line); padding:2px 6px; background:#fff; font-size:12.5px; cursor:pointer; }
   .chk input { margin:0 3px 0 0; vertical-align:-1px; }
+  .bgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:8px 10px; }
+  .bgrid label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--mut); font-weight:600; }
+  .bgrid select, .bgrid input { width:100%; color:var(--ink); font-weight:500; }
 </style>
 </head>
 <body>
 <div id="top">
-  <img src="logos/JMF.png" alt="">
-  <div class="ttl">NFL 32 Team Trivia</div>
-  <label>Room <input id="room" size="10"></label>
-  <span id="status">not sent yet</span>
-  <button id="copyUrl" title="Copy the OBS browser-source URL (1920x1080)">Copy display URL</button>
-  <button id="openDisp">Open display</button>
-  <label>Game on screen <select id="gameSel"><option value="pp">Pinpoint</option><option value="dr">Stat Draft</option><option value="tt">Triple Threat</option><option value="fd">Family Feud</option><option value="rr">Roster Roulette</option><option value="rc">Football Recall</option><option value="setup">- Teams &amp; setup -</option></select></label>
+  <div class="tb-brand"><img src="logos/JMF.png" alt=""><div class="ttl">NFL 32 Team Trivia</div></div>
+  <div class="tb-group">
+    <span class="tb-lab">Game</span>
+    <select id="gameSel"><option value="pp">Pinpoint</option><option value="dr">Stat Draft</option><option value="tt">Triple Threat</option><option value="fd">Family Feud</option><option value="rr">Roster Roulette</option><option value="rc">Football Recall</option><option value="setup">Teams &amp; setup</option></select>
+    <button id="showBtn" class="tb-show" title="Put this game on screen">SHOW</button>
+    <button id="killBtn" class="tb-kill" title="Take everything off the screen (F9)">CLEAR ALL</button>
+  </div>
+  <div class="tb-group">
+    <span class="tb-lab">Ticker</span>
+    <select id="tkMode"><option value="off">Off</option><option value="safe">Safe</option><option value="out">Eliminated</option><option value="all">Everyone</option><option value="scores">Round scores</option></select>
+  </div>
   <span style="flex:1"></span>
-  <label>Ticker <select id="tkMode"><option value="off">off</option><option value="safe">Safe</option><option value="out">Eliminated</option><option value="all">Everyone</option><option value="scores">Round scores</option></select></label>
-  <label><input type="checkbox" id="bugOn"> Title top-left</label>
-  <label>Position <select id="layMode"><option value="c">Center</option><option value="bl">Bottom left</option></select></label>
-  <label>x <input id="layX" type="number" step="10"></label>
-  <label>y <input id="layY" type="number" step="10"></label>
-  <label>size % <input id="layS" type="number" step="5"></label>
-  <button id="layReset" title="Put this game back to its default spot">Reset spot</button>
-  <button id="clearAir" title="Esc">Clear lower third</button>
-  <button id="undo" title="Ctrl/Cmd+Z">Undo</button>
+  <div class="tb-group tb-conn">
+    <span class="tb-lab">Room</span><input id="room" size="9">
+    <span id="status">not sent yet</span>
+    <button id="copyUrl" title="Copy the OBS browser-source URL (1920x1080)">Copy OBS URL</button>
+    <button id="openDisp">Open display</button>
+  </div>
 </div>
 <div id="main">
   <div id="left">
@@ -143,15 +156,21 @@
     <!-- ===================== PINPOINT ===================== -->
     <div class="pane" data-pane="pp">
       <div class="card" id="ppNoList">
-        <h3>Load the pinpoint list</h3>
-        <div class="row"><select id="trvKind"><option value="fpd">Jomboy Trivia - Football Pinpoint (Top 100)</option><option value="fpm">Jomboy Trivia - Mini (Top 10)</option></select>
+        <h3>Today's jomboytrivia list</h3>
+        <div class="row"><select id="trvKind"><option value="fpd">Football Pinpoint (Top 100)</option><option value="fpm">Football Pinpoint Mini (Top 10)</option></select>
           <select id="trvDate" style="min-width:300px"></select><button id="trvRefresh">Refresh</button><button class="pri" id="trvLoad">Load this list</button></div>
-        <div class="mut" style="margin:4px 0 10px">Lists are rebuilt from the same stats and settings jomboytrivia.com uses, so ranks match the website. Where ESPN's official numbers differ, the list shows the corrected total in yellow and that's the number that goes on air.</div>
-        <details><summary>Or build one</summary>
-          <div class="row" style="margin-top:6px"><select id="bStat"></select> from <input id="bY0" type="number"> to <input id="bY1" type="number">
-            <span class="chk" id="bPos"><label><input type="checkbox" value="0">QB</label><label><input type="checkbox" value="1">RB</label><label><input type="checkbox" value="2">WR</label><label><input type="checkbox" value="3">TE</label></span>
-            Top <input id="bSize" type="number" value="100"> <button class="pri" id="bGo">Build</button></div>
-        </details>
+        <h3>Or build any list (same options as jomboytrivia.com)</h3>
+        <div class="bgrid">
+          <label>Stat<select id="bStat"></select></label>
+          <label>Date range<select id="bRange"></select></label>
+          <label class="bcustom">From<input id="bY0" type="number"></label><label class="bcustom">To<input id="bY1" type="number"></label>
+          <label>League / Team<select id="bPool"><option value="all">All NFL</option><option value="AFC">AFC</option><option value="NFC">NFC</option><option value="team">One team...</option></select></label>
+          <label id="bTeamWrap" style="display:none">Team<select id="bTeam"></select></label>
+          <label>Position<select id="bPosSel"><option value="">All Positions</option><option value="0">QB</option><option value="1">RB</option><option value="2">WR</option><option value="3">TE</option><option value="1,2">RB + WR</option><option value="2,3">WR + TE</option><option value="1,3">RB + TE</option><option value="1,2,3">RB + WR + TE</option></select></label>
+          <label>List size<select id="bSize"><option>10</option><option>25</option><option>50</option><option selected>100</option></select></label>
+        </div>
+        <div class="row" style="margin-top:8px"><button class="pri" id="bGo">Build list</button><span class="mut" id="bPreview"></span></div>
+        <div class="mut" style="margin-top:8px">Ranks match the website. Where ESPN's official numbers differ, the list shows the corrected total in yellow and that's the number that goes on air.</div>
       </div>
       <div id="ppGame" style="display:none">
         <div class="card">
@@ -235,9 +254,12 @@
     <div class="pane" data-pane="fd">
       <div class="grid2">
         <div>
+          <div class="card"><h3>Questions from the sheet</h3>
+            <div class="row"><select id="fdSheetQ" style="flex:1;min-width:0"></select><button class="pri" id="fdSheetLoad">Load</button><button id="fdSheetRefresh" title="Pull the latest from Google Sheets">Refresh</button></div>
+            <div class="mut" id="fdSheetSrc" style="margin-top:4px"></div></div>
           <div class="card"><h3>Survey</h3>
             <input id="fdQ" placeholder="Question" style="width:100%;margin-bottom:6px">
-            <textarea id="fdA" rows="8" style="width:100%" placeholder="One answer per line:  answer | points"></textarea>
+            <textarea id="fdA" rows="8" style="width:100%" placeholder="One answer per line, then the points:  Chiefs 30  (or Chiefs | 30)"></textarea>
             <div class="row" style="margin-top:6px"><button class="pri" id="fdLoad">Load board</button><span class="mut">Up to 8 answers, sorted by points.</span></div></div>
           <div class="card"><h3>Teams</h3><div class="row">Left <select id="fdTA"></select> Right <select id="fdTB"></select></div></div>
         </div>
@@ -301,8 +323,17 @@
   </div>
 
   <div id="right">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px"><b>On air</b><span class="mut">drag to move, scroll to resize (this game only)</span></div>
-    <div id="pvBox"><div id="pvHost"></div></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="pvTtl">On air</b><span class="mut">drag to move, scroll to resize</span></div>
+    <div id="pvBox"><div id="pvHost"></div><div id="pvOff">NOT ON SCREEN &middot; press SHOW</div></div>
+    <div class="card pos-card">
+      <div class="row"><b style="margin-right:auto">Position for <span id="posGame"></span></b><button id="clearAir" title="Esc">Hide lower third</button><button id="undo" title="Ctrl/Cmd+Z">Undo</button></div>
+      <div class="row" style="margin-top:8px">
+        <select id="layMode"><option value="c">Center</option><option value="bl">Bottom left</option></select>
+        <label>x <input id="layX" type="number" step="10"></label><label>y <input id="layY" type="number" step="10"></label><label>size % <input id="layS" type="number" step="5"></label>
+        <button id="layReset">Reset spot</button>
+      </div>
+      <label class="row" style="margin-top:8px"><input type="checkbox" id="bugOn"> Game name in the top-left corner</label>
+    </div>
     <div id="log"></div>
   </div>
 </div>
@@ -311,6 +342,7 @@
 <script src="fpdata.js"></script>
 <script src="patches.js"></script>
 <script src="recall.js"></script>
+<script src="feud.js"></script>
 <script src="t32.js?v=1"></script>
 <script>
 (() => {
@@ -356,7 +388,7 @@ const DR_DEFAULT = [
   { pos:'FLEX', allow:['RB','WR','TE','FB','HB'], metric:'av', thr:5, label:'Seasons with 5+ AV', best:{ name:'Jerry Rice', n:18, note:'from the show\'s Best Board - not in the dataset' } },
 ];
 const fresh = () => ({
-  room: 't32', lays: {}, bug: true, tab: 'pp', tk: 'off',
+  room: 't32', lays: {}, bug: true, tab: 'pp', tk: 'off', live: false,
   order: TEAMS.map(t => t.id), teams: Object.fromEntries(TEAMS.map(t => [t.id, { rep: '', label: '', out: false }])),
   pp: { list: null, picks: {}, keep: 16, active: null, cur: null, autoElim: true, popSec: 4, onclock: false, elimShown: [] },
   dr: { slots: JSON.parse(JSON.stringify(DR_DEFAULT)), slot: 0, active: null, picks: {}, unique: true, air: 'stat', cur: null },
@@ -477,7 +509,8 @@ function listFromSpec(spec, title) {
   const sub = T32.subtitleFor(spec.yearMin, spec.yearMax, FIRST, LAST);
   const pos = (spec.posCodes || []).map(c => ['QB','RB','WR','TE'][c]).join('/');
   const fixed = id => { if (spec.poolTab && spec.poolTab !== 'all') return null; let v = 0, any = false; for (const s of SEASONS.get(id) || []) { if (s.y < spec.yearMin || s.y > spec.yearMax) continue; v += T32.statValue(s.v, spec.stat); if (Object.keys(s.fix).length) any = true; } v = Math.round(v * 10) / 10; return any ? v : null; };
-  return { title: title || `${pos ? pos + ' ' : ''}${st.label} ${sub}`, size: spec.listSize, unit: st.short, rows: top.map(r => { const f = fixed(r.id); return { id: r.id, name: r.name, rank: r.rank, dr: r.dr, val: r.val, fix: f != null && f !== r.val ? f : null }; }),
+  const pool = spec.poolTab === 'team' ? (spec.teamCodes || []).map(c => DS.teams[c] ? DS.teams[c].name.split(' ').slice(-1)[0] : c).join('/') + ' ' : spec.poolTab === 'conf' ? (spec.confValues || []).join('/') + ' ' : '';
+  return { title: title || `${pool}${pos ? pos.replace(/\//g, '/') + ' ' : ''}${st.label} ${sub}`, size: spec.listSize, unit: st.short, rows: top.map(r => { const f = fixed(r.id); return { id: r.id, name: r.name, rank: r.rank, dr: r.dr, val: r.val, fix: f != null && f !== r.val ? f : null }; }),
     over: full.slice(top.length, top.length + 400).map(r => ({ id: r.id, rank: r.rank, dr: r.dr, val: r.val })), spec };
 }
 let schedule = {};
@@ -504,11 +537,19 @@ $('trvLoad').onclick = () => {
   L.src = `jomboytrivia.com ${kind === 'fpm' ? 'Mini' : 'Football Pinpoint'} - ${d}`;
   setPPList(L);
 };
-$('bStat').innerHTML = T32.STAT_GROUPS.map(([g, ks]) => `<optgroup label="${g}">${ks.filter(k => k !== 'targets').map(k => `<option value="${k}">${T32.STATS[k].label}</option>`).join('')}</optgroup>`).join('');
+$('bStat').innerHTML = T32.STAT_GROUPS.map(([g, ks]) => `<optgroup label="${g}">${ks.filter(k => k !== 'targets' && k !== 'games').map(k => `<option value="${k}">${T32.STATS[k].label}</option>`).join('')}</optgroup>`).join('');
+$('bStat').value = 'rec_yds';
+const B_RANGES = [['JM Football Trivia Era', 2000, LAST], ['All-Time', FIRST, LAST], ['Super Bowl Era', 1966, LAST], ['Free Agency Era', 1993, LAST], ['17-Game Era', 2021, LAST]];
+$('bRange').innerHTML = B_RANGES.map(([l, a, b], i) => `<option value="${i}">${l} (${a}-${b})</option>`).join('') + '<optgroup label="One season">' + Array.from({ length: LAST - FIRST + 1 }, (_, i) => LAST - i).map(y => `<option value="y${y}">${y}</option>`).join('') + '</optgroup><option value="custom">Custom...</option>';
 $('bY0').value = 2000; $('bY1').value = LAST;
+const bRangeYears = () => { const v = $('bRange').value; if (v === 'custom') { let a = +$('bY0').value || FIRST, b = +$('bY1').value || LAST; return a > b ? [b, a] : [a, b]; } if (v[0] === 'y') return [+v.slice(1), +v.slice(1)]; const r = B_RANGES[+v]; return [r[1], r[2]]; };
+$('bTeam').innerHTML = Object.keys(DS.teams).filter(c => DS.teams[c].conf).sort((a, b) => DS.teams[a].name.localeCompare(DS.teams[b].name)).map(c => `<option value="${c}">${esc(DS.teams[c].name)}</option>`).join('');
+function bSpec() { const [y0, y1] = bRangeYears(), pool = $('bPool').value; return { stat: $('bStat').value, yearMin: y0, yearMax: y1, poolTab: pool === 'all' ? 'all' : pool === 'team' ? 'team' : 'conf', confValues: pool === 'AFC' || pool === 'NFC' ? [pool] : [], teamCodes: pool === 'team' ? [$('bTeam').value] : [], posCodes: $('bPosSel').value ? $('bPosSel').value.split(',').map(Number) : [], listSize: +$('bSize').value }; }
+function bSync() { document.querySelectorAll('.bcustom').forEach(e => e.style.display = $('bRange').value === 'custom' ? '' : 'none'); $('bTeamWrap').style.display = $('bPool').value === 'team' ? '' : 'none'; const L = listFromSpec(bSpec()); $('bPreview').textContent = L.rows.length ? `${L.title} - ${L.rows.length} names, #1 ${L.rows[0].name} (${fmt(L.rows[0].fix ?? L.rows[0].val)})` : 'Nothing on that list'; }
+['bStat', 'bRange', 'bY0', 'bY1', 'bPool', 'bTeam', 'bPosSel', 'bSize'].forEach(k => $(k).onchange = bSync);
+setTimeout(bSync, 0);
 $('bGo').onclick = () => {
-  let y0 = +$('bY0').value || FIRST, y1 = +$('bY1').value || LAST; if (y0 > y1) [y0, y1] = [y1, y0];
-  const L = listFromSpec({ stat: $('bStat').value, yearMin: y0, yearMax: y1, posCodes: [...document.querySelectorAll('#bPos input:checked')].map(i => +i.value), listSize: +$('bSize').value || 100 });
+  const L = listFromSpec(bSpec());
   if (!L.rows.length) return flash('Nothing on that list.', 'warn');
   L.src = 'Built here from the jomboytrivia.com dataset'; setPPList(L);
 };
@@ -775,8 +816,49 @@ function ttView(v) {
 }
 
 // ================= FAMILY FEUD =================
+function fdParse(text) {
+  return text.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.match(/^(.*?)\s*(?:[|,\t:=-]\s*)?(\d+)\s*(?:pts?|points)?$/i);
+    return m && m[1] ? { a: m[1].trim(), p: +m[2], shown: false } : { a: l, p: 0, shown: false };
+  }).filter(x => !/^total$/i.test(x.a)).sort((a, b) => b.p - a.p).slice(0, 8);
+}
+// ---- question sheet ----
+const FEUD_SHEET = 'https://docs.google.com/spreadsheets/d/1w8jkKZwdPkulTbZl1K1GCevlcgqxXNf5UsOus-qXq9g/export?format=csv&gid=1681506469';
+let FEUD_QS = [];
+function csvRows(t) { const out = []; let row = [], c = '', q = false; for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"' && t[i + 1] === '"') { c += '"'; i++; } else if (ch === '"') q = false; else c += ch; } else if (ch === '"') q = true; else if (ch === ',') { row.push(c); c = ''; } else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; row.push(c); out.push(row); row = []; c = ''; } else c += ch; } if (c || row.length) { row.push(c); out.push(row); } return out; }
+function parseFeudSheet(text) {
+  const qs = []; let cur = null;
+  for (const r of csvRows(text)) {
+    const a = (r[0] || '').trim(), b = (r[1] || '').trim();
+    if (/^question/i.test(a)) { cur = { q: b, answers: [] }; qs.push(cur); continue; }
+    if (!cur || !a || /^answer$/i.test(a)) continue;
+    if (/^total$/i.test(a)) { cur.total = +b || null; cur = null; continue; }
+    if (b !== '' && !isNaN(+b)) cur.answers.push({ a, p: +b });
+  }
+  return qs.filter(x => x.q && x.answers.length);
+}
+async function loadFeudSheet(force) {
+  let text = null, src = '';
+  try { const r = await fetch(FEUD_SHEET + '&t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(10000) }); if (!r.ok) throw 0; text = await r.text(); src = 'Google Sheet (live, ' + new Date().toLocaleTimeString() + ')'; localStorage.setItem('t32_feud_csv', text); }
+  catch { text = localStorage.getItem('t32_feud_csv') || window.T32_FEUD_CSV || ''; src = localStorage.getItem('t32_feud_csv') ? 'last copy this browser pulled (sheet unreachable)' : 'copy saved 2026-11-29 (sheet unreachable)'; if (force) flash("Couldn't reach the Google Sheet - using the saved copy.", 'warn'); }
+  FEUD_QS = parseFeudSheet(text);
+  $('fdSheetSrc').innerHTML = `${FEUD_QS.length} questions from the <a href="https://docs.google.com/spreadsheets/d/1w8jkKZwdPkulTbZl1K1GCevlcgqxXNf5UsOus-qXq9g/edit?gid=1681506469" target="_blank">question sheet</a> - ${esc(src)}`;
+  renderFeudSheet();
+}
+function renderFeudSheet() {
+  const used = new Set(G.fd.used || []), sel = $('fdSheetQ').value;
+  $('fdSheetQ').innerHTML = FEUD_QS.map((q, i) => `<option value="${i}">${used.has(q.q) ? '(used) ' : ''}${i + 1}. ${esc(q.q)}</option>`).join('');
+  if (sel) $('fdSheetQ').value = sel; else { const i = FEUD_QS.findIndex(q => !used.has(q.q)); if (i >= 0) $('fdSheetQ').value = i; }
+}
+$('fdSheetRefresh').onclick = () => loadFeudSheet(true);
+$('fdSheetLoad').onclick = () => {
+  const q = FEUD_QS[+$('fdSheetQ').value]; if (!q) return flash('No question picked.', 'warn');
+  $('fdQ').value = q.q; $('fdA').value = q.answers.map(a => `${a.a} | ${a.p}`).join('\n');
+  $('fdLoad').click(); G.fd.used = [...new Set([...(G.fd.used || []), q.q])]; save(); renderFeudSheet();
+};
+loadFeudSheet();
 $('fdLoad').onclick = () => {
-  const ans = $('fdA').value.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => { const m = l.split('|'); return { a: m[0].trim(), p: +(m[1] || '').trim() || 0, shown: false }; }).sort((a, b) => b.p - a.p).slice(0, 8);
+  const ans = fdParse($('fdA').value);
   if (!ans.length) return flash('Type the answers first: answer | points', 'warn');
   snap(); G.fd.q = $('fdQ').value.trim(); G.fd.raw = $('fdA').value; G.fd.answers = ans; if (!G.fd.a) G.fd.a = alive()[0] || null; if (!G.fd.b) G.fd.b = alive().find(id => id !== G.fd.a) || null; G.fd.bank = 0; G.fd.x = 0; G.fd.on = true; G.air.main = true; renderAll();
 };
@@ -997,10 +1079,12 @@ let lastSig = '', pubT = null;
 function publish() {
   const v = buildView();
   preview.render(v);
-  const sig = JSON.stringify(v);
+  $('pvBox').classList.toggle('off', !G.live);
+  const air = G.live ? v : {};
+  const sig = JSON.stringify(air);
   if (sig === lastSig) return;
   clearTimeout(pubT);
-  pubT = setTimeout(() => { lastSig = sig; send({ app: 't32', seq: Date.now(), v }); }, 120);
+  pubT = setTimeout(() => { lastSig = sig; send({ app: 't32', seq: Date.now(), v: air }); }, 120);
 }
 
 // ================= top bar + keys =================
@@ -1014,7 +1098,7 @@ $('tkMode').onchange = e => { G.tk = e.target.value; renderAll(); };
 $('layMode').onchange = e => { const L = curLay(); L.mode = e.target.value; L.x = 0; L.y = 0; renderAll(); };
 $('layReset').onclick = () => { const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab; G.lays[g] = LAY_DEF(g); renderAll(); };
 $('bugOn').onchange = e => { G.bug = e.target.checked; renderAll(); };
-$('gameSel').onchange = e => { if (G.tab !== 'setup') G.lastGame = G.tab; G.tab = e.target.value; if (G.tab !== 'setup') G.lastGame = G.tab; G.air.main = true; renderAll(); if (G.tab === 'dr' && !BEST) setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 30); };
+$('gameSel').onchange = e => { const prev = G.tab === 'setup' ? G.lastGame : G.tab; if (G.tab !== 'setup') G.lastGame = G.tab; G.tab = e.target.value; if (G.tab !== 'setup') G.lastGame = G.tab; if (G.tab !== 'setup' && G.tab !== prev) G.live = false; G.air.main = true; renderAll(); if (G.tab === 'dr' && !BEST) setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 30); };
 // drag the graphics around on the preview; wheel resizes
 (() => {
   const box = $('pvBox'); let d = null;
@@ -1024,12 +1108,16 @@ $('gameSel').onchange = e => { if (G.tab !== 'setup') G.lastGame = G.tab; G.tab 
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
   box.addEventListener('wheel', e => { if (G.tab === 'setup') return; e.preventDefault(); const L = curLay(); L.s = Math.max(40, Math.min(200, (L.s || 100) + (e.deltaY < 0 ? 5 : -5))); $('layS').value = L.s; clearTimeout(box._w); publish(); box._w = setTimeout(save, 300); }, { passive: false });
 })();
+$('showBtn').onclick = () => { if (G.tab === 'setup' && !G.lastGame) return flash('Pick a game first.', 'warn'); G.live = true; G.air.main = true; log('SHOW: ' + (GAME_NAME[G.tab === 'setup' ? G.lastGame : G.tab] || '')); renderAll(); };
+function killAll() { G.live = false; popQ.length = 0; clearTimeout(popT); pop = null; log('CLEAR ALL'); renderAll(); }
+$('killBtn').onclick = killAll;
 $('clearAir').onclick = () => { G.air.main = !G.air.main; renderAll(); };
 $('undo').onclick = () => { const s = undoStack.pop(); if (!s) return flash('Nothing to undo.'); G = JSON.parse(s); BEST = null; renderAll(); };
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { G.tab = b.dataset.tab; G.air.main = true; renderAll(); });
 document.addEventListener('keydown', e => {
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !typing) { e.preventDefault(); $('undo').click(); return; }
+  if (e.key === 'F9') { e.preventDefault(); killAll(); return; }
   if (e.key === 'Escape') { G.air.main = false; renderAll(); return; }
   if (typing && !(e.key === ' ' && G.tab === 'pp' && document.activeElement === $('ppSearch') && !$('ppSearch').value)) return;
   if (e.key === ' ' && G.tab === 'pp') { e.preventDefault(); ppReveal(); }
@@ -1043,7 +1131,10 @@ function renderAll() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('sel', b.dataset.tab === G.tab));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('sel', p.dataset.pane === G.tab));
   const L = curLay(); $('tkMode').value = G.tk; $('layMode').value = L.mode; $('layX').value = L.x; $('layY').value = L.y; $('layS').value = L.s; $('bugOn').checked = !!G.bug; $('gameSel').value = G.tab;
-  $('clearAir').textContent = G.air.main ? 'Clear lower third' : 'Bring lower third back';
+  $('clearAir').textContent = G.air.main ? 'Hide lower third' : 'Bring lower third back';
+  const gNow = G.tab === 'setup' ? G.lastGame : G.tab;
+  $('showBtn').classList.toggle('live', !!G.live); $('showBtn').textContent = G.live ? 'ON AIR' : 'SHOW';
+  $('posGame').textContent = GAME_NAME[gNow] || '-'; $('pvTtl').textContent = G.live ? 'On air' : 'Preview (not on screen)';
   $('clearAir').classList.toggle('on', !G.air.main);
   renderLeft();
   ({ pp: renderPP, dr: renderDR, tt: renderTT, fd: renderFD, rr: renderRR, rc: renderRC, setup: renderSetup })[G.tab]?.();
