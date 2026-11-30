@@ -206,7 +206,7 @@ window.T32 = (() => {
     const base = opts.base || '';
     host.innerHTML = `<div class="t32-stage" style="width:${W}px;height:${H}px">
       <div class="t32-stack"><div class="t32-l" data-l="pop"></div><div class="t32-l" data-l="hdr"></div><div class="t32-l" data-l="main"></div></div>
-      <div class="t32-l t32-bug" data-l="bug"></div><div class="t32-l t32-tick" data-l="ticker"></div></div>`;
+      <div class="t32-l t32-bug" data-l="bug"></div><div class="t32-l t32-res" data-l="res"></div><div class="t32-l t32-tick" data-l="ticker"></div></div>`;
     const stage = host.firstElementChild, stack = stage.querySelector('.t32-stack');
     const L = k => stage.querySelector(`[data-l="${k}"]`);
     const keys = {};
@@ -265,7 +265,10 @@ window.T32 = (() => {
         : `<div class="fd-slot"><span class="fd-n">${i + 1}</span></div>`).join('');
       const side = (t, act) => t ? `<div class="fd-team ${act ? 'act' : ''}" style="--c1:${t.c1};--c2:${t.c2}"><img src="${LG(t.id)}" alt=""><span>${esc(t.label || t.nick)}</span><b>${esc(t.score ?? 0)}</b></div>` : '<div class="fd-team empty"></div>';
       const strip = v.tally ? `<div class="fd-strip" style="grid-template-columns:repeat(${v.tally.length},1fr)">${v.tally.map(t => `<div class="fd-tt ${t.act ? 'act' : ''} ${t.out ? 'dead' : ''}" style="--c1:${TEAM[t.id] ? TEAM[t.id].c1 : NAVY}"><img src="${LG(t.id)}" alt=""><b>${t.r}</b><i>${'X'.repeat(Math.min(3, t.x))}</i></div>`).join('')}</div>` : '';
-      const top = v.mode === 'all'
+      const side4 = S => `<div class="fd-s4 ${S.on ? 'act' : ''} ${S.lost ? 'dead' : ''}"><div class="fd-s4n">${esc(S.name)}</div><div class="fd-s4l">${S.ids.map((id, i) => `<img class="${S.on && i === S.cur ? 'cur' : ''}" src="${LG(id)}" alt="">`).join('')}</div><b>${esc(S.score)}</b></div>`;
+      const top = v.mode === 'teams'
+        ? `<div class="fd-top">${side4(v.L)}<div class="fd-bank"><span>BANK</span><b>${esc(v.bank)}</b></div>${side4(v.R)}</div>`
+        : v.mode === 'all'
         ? `<div class="fd-top">${side(v.on, true)}<div class="fd-bank"><span>FOUND</span><b>${esc(v.found)}</b></div><div class="fd-team empty"></div></div>`
         : `<div class="fd-top">${side(v.a, v.turn === 0)}<div class="fd-bank"><span>BANK</span><b>${esc(v.bank)}</b></div>${side(v.b, v.turn === 1)}</div>`;
       return `<div class="feud">${top}
@@ -324,20 +327,26 @@ window.T32 = (() => {
       view = view || {};
       const lay = view.lay || {};
       const tkOn = view.ticker && view.ticker.items && view.ticker.items.length;
-      const sc = (+lay.s || 100) / 100, x = +lay.x || 0, y = +lay.y || 0;
+      const sc = (+lay.s || 100) / 100, x = (+lay.x || 0) - (view.results && lay.mode === 'c' ? 330 : 0), y = +lay.y || 0;
       if (lay.mode === 'c') {
         stack.classList.add('ctr');
+        stack.style.transition = 'transform .45s cubic-bezier(.2,.8,.2,1)';
         Object.assign(stack.style, { left: '50%', top: '50%', bottom: 'auto', transformOrigin: '50% 50%', transform: `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${sc})` });
       } else {
         stack.classList.remove('ctr');
         Object.assign(stack.style, { left: (72 + x) + 'px', top: 'auto', bottom: ((tkOn ? 92 : 56) - y) + 'px', transformOrigin: '0 100%', transform: `scale(${sc})` });
       }
+      const RS = view.results;
+      swap('res', RS ? 'res:' + RS.key : null, RS ? (() => {
+        const rows = (L, out) => `<div class="res-g ${L.length > 8 ? 'two' : ''}">${L.map(id => `<div class="res-r ${out ? 'out' : ''}" style="--c1:${TEAM[id] ? TEAM[id].c1 : NAVY}"><img src="${LG(id)}" alt=""><span>${esc(TEAM[id] ? TEAM[id].nick : id)}</span></div>`).join('')}</div>`;
+        return `<div class="res"><div class="res-t">${esc(RS.title)}</div>${RS.adv.length ? `<div class="res-h adv">${esc(RS.advWord || 'Advanced')}<b>${RS.adv.length}</b></div>${rows(RS.adv)}` : ''}${RS.out.length ? `<div class="res-h out">Eliminated<b>${RS.out.length}</b></div>${rows(RS.out, true)}` : ''}</div>`;
+      })() : '');
       const B = view.bug;
       swap('bug', B ? 'bug:' + B.text : null, B ? `<div class="bug"><img src="${LG('')}" alt=""><span>${esc(B.text)}</span></div>` : '');
       const P = view.pop;
       swap('pop', P ? P.key : null, P ? `<div class="pop tone-${P.tone || 'out'}" style="--c1:${TEAM[P.team] ? TEAM[P.team].c1 : NAVY}"><img src="${LG(P.team)}" alt=""><span class="pop-team">${esc(P.name)}</span><span class="pop-word">${esc(P.word)}</span></div>` : '');
       const Hd = view.hdr;
-      swap('hdr', Hd ? Hd.key || Hd.text : null, Hd ? `<div class="hdr"><img src="${LG('')}" alt=""><span class="hdr-r">${esc(Hd.round || '')}</span><span class="hdr-t">${esc(Hd.text)}</span></div>` : '');
+      swap('hdr', Hd ? Hd.key || Hd.text : null, Hd ? `<div class="hdr"><img src="${LG('')}" alt=""><span class="hdr-r">${esc(Hd.round || '')}</span><span class="hdr-t" data-fit="1180">${esc(Hd.text)}</span></div>` : '');
       const M = view.lt ? ['lt', view.lt] : view.reels ? ['reels', view.reels] : view.feud ? ['feud', view.feud] : view.roster ? ['roster', view.roster] : view.recall ? ['recall', view.recall] : view.board ? ['board', view.board] : null;
       if (!M) swap('main', null);
       else if (M[0] === 'lt') swap('main', 'lt:' + M[1].key, ltHTML(M[1]));

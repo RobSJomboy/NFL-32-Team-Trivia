@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Graduate&display=block" rel="stylesheet">
-<link rel="stylesheet" href="t32.css?v=202611301519">
+<link rel="stylesheet" href="t32.css?v=20261130162250">
 <style>
   :root { --navy:#0b3f78; --navy2:#082d57; --sky:#19b2ec; --bg:#e9ebee; --card:#fff; --line:#cfd5dc; --ink:#14202c; --mut:#66727f; --ok:#1d8a4a; --bad:#c8242c; --warn:#b7791f; }
   * { box-sizing:border-box; }
@@ -44,6 +44,8 @@
   #top .tb-show.live { background:#1d8a4a; color:#fff; border-color:#1d8a4a; }
   #top .tb-kill { font:800 18px/1 'Barlow Condensed'; letter-spacing:.06em; padding:8px 18px; background:#c8242c; color:#fff; border:2px solid #8f1a20; }
   #top .tb-kill:hover { background:#e02a33; }
+  #top #resBtn { font:800 18px/1 'Barlow Condensed'; letter-spacing:.06em; padding:8px 16px; }
+  #top #resBtn.on { background:#19b2ec; color:#062440; border-color:#0f8cbb; }
   #status { font-size:12.5px; padding:5px 8px; border-radius:3px; background:#244a72; color:#fff; }
   #status.ok { background:#1d6b40; } #status.bad { background:#9a1d23; }
   #pvBox { cursor:grab; } #pvBox.drag { cursor:grabbing; }
@@ -125,6 +127,7 @@
     <span class="tb-lab">Game</span>
     <select id="gameSel"><option value="pp">Round of 32 &middot; Pinpoint</option><option value="qb">Round of 16 &middot; Stat Draft</option><option value="fd">Round of 8 &middot; Family Feud</option><option value="rr">Round of 4 &middot; Roster Roulette</option><option value="tt">Finals &middot; Triple Threat</option><option value="rc">Extra &middot; Football Recall</option><option value="setup">Teams &amp; setup</option></select>
     <button id="showBtn" class="tb-show" title="Put this game on screen">SHOW</button>
+    <button id="resBtn" title="Flash who advanced and who's out, on the right side of the screen">RESULTS</button>
     <button id="killBtn" class="tb-kill" title="Take everything off the screen (F9)">CLEAR ALL</button>
   </div>
   <div class="tb-group">
@@ -257,7 +260,7 @@
         <div>
           <div class="card"><h3>Spin</h3>
             <div class="row"><button class="pri" id="ttSpin" style="font-size:18px;padding:8px 18px">SPIN ALL THREE</button><button id="ttShowReels">Show wheels</button></div>
-            <div class="row" style="margin-top:8px">or set it: <select id="ttFStat"></select><select id="ttFYear"></select><select id="ttFNum"></select><button id="ttSet">Set</button></div>
+            <div class="row" style="margin-top:8px">pick what it lands on: <select id="ttFStat"></select><select id="ttFYear"></select><select id="ttFNum"></select><button id="ttSet" class="pri">Spin to this</button></div>
             <div id="ttNow" class="big-q" style="margin-top:10px"></div>
           </div>
           <div class="onclock" id="ttClock"></div>
@@ -293,9 +296,13 @@
             <input id="fdQ" placeholder="Question" style="width:100%;margin-bottom:6px">
             <textarea id="fdA" rows="8" style="width:100%" placeholder="One answer per line, then the points:  Chiefs 30  (or Chiefs | 30)"></textarea>
             <div class="row" style="margin-top:6px"><label>Numbers are <select id="fdKind"><option value="pts">Points (survey)</option><option value="rank">Rank (#1 at top)</option></select></label>
-              <label>Play <select id="fdMode"><option value="duel">Two teams (classic)</option><option value="all">Everyone left, taking turns</option></select></label></div>
+              <label>Play <select id="fdMode"><option value="duel">Two sides, team vs team</option><option value="all">Everyone left, taking turns</option></select></label></div>
             <div class="row" style="margin-top:6px"><button class="pri" id="fdLoad">Load board</button><span class="mut">Up to 8 answers.</span></div></div>
-          <div class="card"><h3>Teams</h3><div class="row">Left <select id="fdTA"></select> Right <select id="fdTB"></select></div></div>
+          <div class="card fd-duel"><h3>Sides</h3>
+            <div class="row"><input id="fdNameL" placeholder="Left side name" size="13"><input id="fdNameR" placeholder="Right side name" size="13"></div>
+            <div class="row" style="margin-top:6px"><button id="fdSplitHalf">Lineup 1-4 vs 5-8</button><button id="fdSplitAlt">Alternate</button></div>
+            <div class="grid2" style="margin-top:8px;gap:8px"><div><b>Left</b><div id="fdSideL" class="tl"></div></div><div><b>Right</b><div id="fdSideR" class="tl"></div></div></div>
+            <div class="mut" style="margin-top:4px">&#8644; moves a team to the other side, &uarr; moves it up. Top to bottom is the order they answer in.</div></div>
         </div>
         <div>
           <div class="card"><h3>Board</h3><div class="big-q" id="fdQShow"></div>
@@ -304,6 +311,7 @@
             <div class="row" style="margin-top:8px"><button class="no" id="fdStrike">Wrong / strike <span class="kbd">X</span></button><span class="fd-all"><button id="fdSkip">Skip turn</button></span><span class="fd-duel"><button id="fdClearX">Clear strikes</button><button id="fdTurn">Switch control</button></span><button id="fdShow">Show board</button></div>
             <div class="row fd-duel" style="margin-top:8px"><button class="go" id="fdAwA">Bank to left</button><button class="go" id="fdAwB">Bank to right</button></div>
             <div class="row fd-duel" style="margin-top:8px">Scores: <span id="fdScores"></span> <button id="fdScoreReset">Reset scores</button></div>
+            <div class="row fd-duel" style="margin-top:8px"><button class="no" id="fdOutL">Left side is out</button><button class="no" id="fdOutR">Right side is out</button></div>
             <div class="fd-all" style="margin-top:8px"><div class="row"><label>Out after <input id="fdOutAt" type="number" min="0" max="9" style="width:55px"> strikes</label><label>round ends when <input id="fdKeep" type="number" min="0" max="31" style="width:55px"> are left</label><span class="mut">(0 = off)</span></div>
               <div id="fdTally" style="margin-top:6px"></div>
               <div class="row" style="margin-top:6px"><button id="fdLockRound" class="no">Lock round: mark struck-out teams out</button></div></div></div>
@@ -386,7 +394,7 @@
 <script src="feud.js"></script>
 <script src="keys.js"></script>
 <script src="showdata.js" onerror="void 0"></script>
-<script src="t32.js?v=202611301519"></script>
+<script src="t32.js?v=20261130162250"></script>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(8,45,87,.96);color:#fff;align-items:center;justify-content:center">
   <div style="background:#fff;color:#14202c;padding:26px 30px;border-top:6px solid #19b2ec;width:440px">
     <div style="display:flex;align-items:center;gap:12px"><img src="logos/JMF.png" style="width:54px;height:54px" alt=""><div style="font:800 26px/1 'Barlow Condensed';text-transform:uppercase">Show answer keys</div></div>
@@ -470,7 +478,7 @@ const fresh = () => ({
   pp: { list: null, picks: {}, keep: 16, active: null, cur: null, autoElim: true, popSec: 4, onclock: false, elimShown: [] },
   dr: { slots: JSON.parse(JSON.stringify(DR_DEFAULT)), slot: 0, active: null, picks: {}, unique: true, air: 'stat', cur: null },
   tt: { fin: { on: true, a: null, b: null, round: 1 }, stats: ['pass_yds','pass_td','pass_int','rush_yds','rush_td','receptions','rec_yds','rec_td'], y0: 2000, y1: 2025, n0: 1, n1: 30, pen: 30, spin: null, active: null, cur: null, totals: {}, picks: [], air: 'reels' },
-  fd: { kind: 'pts', mode: 'duel', field: [], ti: 0, tally: {}, outAt: 1, keep: 4, src: '', q: '', raw: '', answers: [], a: null, b: null, sa: 0, sb: 0, bank: 0, x: 0, xKey: 0, turn: 0, on: false },
+  fd: { sides: { L: [], R: [] }, names: { L: '', R: '' }, ix: { L: 0, R: 0 }, lost: null, kind: 'pts', mode: 'duel', field: [], ti: 0, tally: {}, outAt: 1, keep: 4, src: '', q: '', raw: '', answers: [], a: null, b: null, sa: 0, sb: 0, bank: 0, x: 0, xKey: 0, turn: 0, on: false },
   rr: { team: null, spin: null, air: 'reels', order: [], start: [], pos: 0, dir: 1, found: {}, extra: [], outs: [], done: false, xKey: 0, active: null },
   rc: { list: 'mvp', start: null, a: null, b: null, turn: 0, year: null, chain: [], over: null, prompt: null, on: false },
   air: { main: true },
@@ -481,7 +489,7 @@ if (!G.lays) G.lays = {};
 if (!G.qb) G.qb = { field: null, cut: 8, picks: {}, active: null, cur: null, elimShown: [] };
 if (!G.rr || !('found' in G.rr)) G.rr = { team: null, spin: null, air: 'reels', order: [], start: [], pos: 0, dir: 1, found: {}, extra: [], outs: [], done: false, xKey: 0, active: null };
 if (!G.tt.fin) G.tt.fin = { on: true, a: null, b: null, round: 1 };
-G.fd = Object.assign({ kind: 'pts', mode: 'duel', field: [], ti: 0, tally: {}, outAt: 1, keep: 4 }, G.fd);
+G.fd = Object.assign({ sides: { L: [], R: [] }, names: { L: '', R: '' }, ix: { L: 0, R: 0 }, lost: null, kind: 'pts', mode: 'duel', field: [], ti: 0, tally: {}, outAt: 1, keep: 4 }, G.fd);
 if (G.lay) { G.lays.pp = { mode: 'bl', x: G.lay.x || 0, y: -(G.lay.b || 0), s: G.lay.s || 100 }; delete G.lay; }
 for (const t of TEAMS) if (!G.teams[t.id]) G.teams[t.id] = { rep: '', label: '', out: false };
 const undoStack = [];
@@ -555,7 +563,7 @@ function ppReveal() {
 }
 function ppView(v) {
   const L = G.pp.list;
-  if (L) v.hdr = { round: 'Round of 32 / Pinpoint', text: L.title };
+  if (L) v.hdr = { round: 'Round of 32', text: L.title };
   if (!G.air.main) return;
   const id = G.pp.cur, p = id && G.pp.picks[id];
   if (G.pp.onclock && G.pp.active) {
@@ -934,7 +942,7 @@ function renderQB() {
 }
 $('qbStand').onclick = e => { const tr = e.target.closest('[data-t]'); if (tr) setActive(tr.dataset.t); };
 function qbView(v) {
-  v.hdr = { round: 'Round of 16 / Stat Draft', text: window.T32_SHOW.q.qb || 'Stat Draft' };
+  v.hdr = { round: 'Round of 16', text: window.T32_SHOW.q.qb || 'Stat Draft' };
   if (!G.air.main) return;
   const id = G.qb.cur, p = id && G.qb.picks[id]; if (!p) return;
   const st = qbStatus()[id] || {};
@@ -980,8 +988,8 @@ function ttFinPoints() {
   for (const sp of spins) { const A = G.tt.picks.find(x => x.spin === sp && x.team === f.a), B = G.tt.picks.find(x => x.spin === sp && x.team === f.b); if (!A || !B) continue; const w = A.off < B.off ? f.a : B.off < A.off ? f.b : null; if (w) pts[w]++; res.push({ sp, w, a: A.off, b: B.off }); }
   return { pts, res };
 }
-$('ttChamp').onclick = () => { const { pts } = ttFinPoints(), f = G.tt.fin; if (!f.a || !f.b) return flash('Pick both finalists.', 'warn'); const w = pts[f.a] > pts[f.b] ? f.a : pts[f.b] > pts[f.a] ? f.b : null; if (!w) return flash("It's tied.", 'warn'); queuePop(w, 'Champion', 'safe'); };
-$('ttSet').onclick = () => ttSetSpin($('ttFStat').value, +$('ttFYear').value, +$('ttFNum').value, false);
+$('ttChamp').onclick = () => { const { pts } = ttFinPoints(), f = G.tt.fin; if (!f.a || !f.b) return flash('Pick both finalists.', 'warn'); const w = pts[f.a] > pts[f.b] ? f.a : pts[f.b] > pts[f.a] ? f.b : null; if (!w) return flash("It's tied.", 'warn'); G.tt.fin.champ = w; queuePop(w, 'Champion', 'safe'); renderAll(); };
+$('ttSet').onclick = () => { if (G.tt.fin.on) { const [a, b] = FIN_RANGES[G.tt.fin.round]; G.tt.y0 = a; G.tt.y1 = b; G.tt.n0 = 20; G.tt.n1 = 40; G.tt.stats = ['rec_yds']; } ttSetSpin($('ttFStat').value, +$('ttFYear').value, +$('ttFNum').value, true); };
 $('ttShowReels').onclick = () => { G.tt.air = 'reels'; G.air.main = true; renderAll(); };
 $('ttReset').onclick = () => { if (!confirm('Reset Triple Threat scores?')) return; snap(); G.tt.totals = {}; G.tt.picks = []; G.tt.cur = null; renderAll(); };
 ['ttY0', 'ttY1', 'ttN0', 'ttN1', 'ttPen'].forEach(k => $(k).onchange = e => { const f = { ttY0: 'y0', ttY1: 'y1', ttN0: 'n0', ttN1: 'n1', ttPen: 'pen' }[k]; G.tt[f] = +e.target.value; renderAll(); });
@@ -1038,13 +1046,13 @@ $('ttScores').onclick = e => { const tr = e.target.closest('[data-t]'); if (tr) 
 function ttView(v) {
   const s = G.tt.spin;
   const F = G.tt.fin, fin = F.on && F.a && F.b, P = fin ? ttFinPoints().pts : null;
-  v.hdr = { round: 'Finals / Triple Threat', text: (fin ? `Round ${F.round} (${FIN_RANGES[F.round].join('-')}) - ` : '') + (s ? `${s.year} ${T32.STATS[s.stat].label} - find the ${ord(s.num)}` : 'Spin the wheels') };
+  v.hdr = { round: fin ? `Finals - Round ${F.round}` : 'Finals', text: s ? `${s.year} ${T32.STATS[s.stat].label} - find the ${ord(s.num)}` : 'Spin the wheels' };
   if (!G.air.main || !s) return;
   if (G.tt.air === 'pick' && G.tt.cur) {
     const c = G.tt.picks.find(x => x.spin === G.tt.cur.spin && x.team === G.tt.cur.team); if (!c) return;
     v.lt = { key: `tt-${c.spin}-${c.team}-${c.id}`, kind: 'pick', team: c.team, top: topLine(c.team), main: c.name,
       sub: c.rank ? `Ranked ${ord(c.rank)}${c.dr && c.dr[0] === 'T' ? ' (tie)' : ''}  /  ${fmt(c.val)} ${T32.STATS[s.stat].short}` : `No ${T32.STATS[s.stat].label.toLowerCase()} in ${s.year}`,
-      right: { big: String(c.off), small: c.off === 0 ? 'Bullseye' : 'Off', tone: c.off === 0 ? 'gold' : c.rank ? 'ok' : 'bad' } };
+      right: G.tt.fin.on ? { big: c.rank ? ord(c.rank) : 'X', small: c.rank ? (c.off === 0 ? 'Bullseye' : c.off + ' away') : 'Not ranked', tone: c.off === 0 ? 'gold' : c.rank ? 'ok' : 'bad' } : { big: String(c.off), small: c.off === 0 ? 'Bullseye' : 'Off', tone: c.off === 0 ? 'gold' : c.rank ? 'ok' : 'bad' } };
     return;
   }
   let items = [{ label: 'STAT', pick: T32.STATS[s.stat].short, strip: s.strips && s.strips[0] }, { label: 'SEASON', pick: String(s.year), strip: s.strips && s.strips[1] }, { label: 'FIND THE', pick: ord(s.num), strip: s.strips && s.strips[2] }];
@@ -1095,7 +1103,7 @@ $('fdSheetLoad').onclick = () => {
   $('fdLoad').click(); G.fd.used = [...new Set([...(G.fd.used || []), q.q])]; save(); renderFeudSheet();
 };
 loadFeudSheet();
-const FD_PRESET8 = { q: window.T32_SHOW.q.fd || '', kind: 'rank', mode: 'all',
+const FD_PRESET8 = { q: window.T32_SHOW.q.fd || '', kind: 'rank', mode: 'duel',
   raw: window.T32_SHOW.feud.answers.map(([n, r]) => `${n} | ${r}`).join('\n') };
 $('fdPreset8').onclick = () => { if (!window.T32_SHOW.feud.answers.length) return flash('Answer keys are locked - reload and enter the password.', 'warn'); $('fdQ').value = FD_PRESET8.q; $('fdA').value = FD_PRESET8.raw; G.fd.kind = FD_PRESET8.kind; G.fd.mode = FD_PRESET8.mode; $('fdLoad').click(); };
 $('fdKind').onchange = e => { G.fd.kind = e.target.value; save(); };
@@ -1106,21 +1114,39 @@ const fdActive = () => G.fd.field[G.fd.ti] || null;
 function fdAdvance() { const F = G.fd.field; for (let k = 1; k <= F.length; k++) { const i = (G.fd.ti + k) % F.length; if (!(G.fd.tally[F[i]] || {}).out) { G.fd.ti = i; return; } } }
 $('fdSkip').onclick = () => { snap(); fdAdvance(); renderAll(); };
 $('fdLockRound').onclick = () => { const outs = G.fd.field.filter(id => (G.fd.tally[id] || {}).out); if (!outs.length) return flash('Nobody has struck out.', 'warn'); if (!confirm(`Mark ${outs.length} team${outs.length === 1 ? '' : 's'} as out?`)) return; snap(); outs.forEach(id => G.teams[id].out = true); renderAll(); };
+const SD = () => G.fd.turn ? 'R' : 'L';
+const fdCur = side => { const L = G.fd.sides[side]; return L.length ? L[(G.fd.ix[side] || 0) % L.length] : null; };
+function fdNext(side) { G.fd.ix[side] = ((G.fd.ix[side] || 0) + 1) % Math.max(1, G.fd.sides[side].length); }
+function fdSplit(alt) { snap(); const al = alive(); G.fd.sides = alt ? { L: al.filter((_, i) => i % 2 === 0), R: al.filter((_, i) => i % 2 === 1) } : { L: al.slice(0, Math.ceil(al.length / 2)), R: al.slice(Math.ceil(al.length / 2)) }; G.fd.ix = { L: 0, R: 0 }; G.fd.lost = null; renderAll(); }
+$('fdSplitHalf').onclick = () => fdSplit(false);
+$('fdSplitAlt').onclick = () => fdSplit(true);
+['L', 'R'].forEach(k => { $('fdName' + k).onchange = e => { G.fd.names[k] = e.target.value.trim(); renderAll(); }; $('fdSide' + k).onclick = e => {
+  const b = e.target.closest('button'), row = e.target.closest('[data-t]'); if (!row) return; const id = row.dataset.t, L = G.fd.sides[k];
+  if (b && b.dataset.sw != null) { snap(); L.splice(L.indexOf(id), 1); G.fd.sides[k === 'L' ? 'R' : 'L'].push(id); renderAll(); }
+  else if (b && b.dataset.up != null) { const i = L.indexOf(id); if (i > 0) { snap(); [L[i - 1], L[i]] = [L[i], L[i - 1]]; renderAll(); } }
+  else { G.fd.turn = k === 'R' ? 1 : 0; G.fd.ix[k] = L.indexOf(id); renderAll(); }
+}; });
+function fdSideOut(k) {
+  const L = G.fd.sides[k], W = G.fd.sides[k === 'L' ? 'R' : 'L']; if (!L.length) return;
+  if (!confirm(`Eliminate ${L.map(id => TEAM[id].nick).join(', ')}?`)) return;
+  snap(); G.fd.lost = k; L.forEach(id => { G.teams[id].out = true; queuePop(id, 'Eliminated'); }); W.forEach(id => queuePop(id, 'Advances', 'safe')); log(`Feud: ${k === 'L' ? 'left' : 'right'} side out`); renderAll();
+}
+$('fdOutL').onclick = () => fdSideOut('L');
+$('fdOutR').onclick = () => fdSideOut('R');
 $('fdLoad').onclick = () => {
   let ans = fdParse($('fdA').value);
   if (!ans.length) return flash('Type the answers first: answer | points', 'warn');
   if (G.fd.kind === 'rank') ans = ans.sort((a, b) => a.p - b.p);
   snap(); G.fd.q = $('fdQ').value.trim(); G.fd.raw = $('fdA').value; G.fd.answers = ans;
-  if (G.fd.mode === 'all') { G.fd.field = alive(); G.fd.ti = 0; G.fd.tally = {}; } if (!G.fd.a) G.fd.a = alive()[0] || null; if (!G.fd.b) G.fd.b = alive().find(id => id !== G.fd.a) || null; G.fd.bank = 0; G.fd.x = 0; G.fd.on = true; G.air.main = true; renderAll();
+  if (G.fd.mode === 'all') { G.fd.field = alive(); G.fd.ti = 0; G.fd.tally = {}; } else { const inSides = [...G.fd.sides.L, ...G.fd.sides.R]; if (!inSides.length || inSides.some(id => G.teams[id].out)) { const al = alive(); G.fd.sides = { L: al.slice(0, Math.ceil(al.length / 2)), R: al.slice(Math.ceil(al.length / 2)) }; } G.fd.ix = { L: 0, R: 0 }; G.fd.lost = null; G.fd.sa = G.fd.sb = 0; G.fd.turn = 0; } G.fd.bank = 0; G.fd.x = 0; G.fd.on = true; G.air.main = true; renderAll();
 };
-['fdTA', 'fdTB'].forEach(k => $(k).onchange = e => { G.fd[k === 'fdTA' ? 'a' : 'b'] = e.target.value || null; renderAll(); });
 $('fdBoard').onclick = e => {
   const b = e.target.closest('[data-i]'); if (!b) return; snap(); const a = G.fd.answers[+b.dataset.i]; a.shown = !a.shown;
   if (G.fd.mode === 'all') {
     if (a.shown) { const t = fdActive(); if (t) { a.by = t; const T = G.fd.tally[t] = G.fd.tally[t] || { r: 0, x: 0 }; T.r++; log(`Feud: ${TEAM[t].nick} - ${a.a}`); fdAdvance(); } }
     else if (a.by) { G.fd.tally[a.by].r--; a.by = null; }
     if (G.fd.answers.every(x => x.shown)) flash('Board cleared!');
-  } else if (G.fd.kind !== 'rank') G.fd.bank += a.shown ? a.p : -a.p;
+  } else { G.fd.bank += (a.shown ? 1 : -1) * (G.fd.kind === 'rank' ? 1 : a.p); if (a.shown) { const sd = SD(), t = fdCur(sd); if (t) { a.by = t; fdNext(sd); } } else a.by = null; if (G.fd.answers.every(x => x.shown)) flash('Board cleared - bank it to a side.'); }
   G.fd.on = true; G.air.main = true; renderAll();
 };
 function fdStrike(miss) {
@@ -1134,7 +1160,7 @@ function fdStrike(miss) {
       if (G.fd.keep && left.length <= G.fd.keep) { left.forEach((id, k) => setTimeout(() => queuePop(id, 'Advances', 'safe'), 60 * (k + 1))); flash(`Round over: ${left.map(id => TEAM[id].nick).join(', ')} move on.`); }
     }
     fdAdvance();
-  } else G.fd.x = Math.min(3, G.fd.x + 1);
+  } else { G.fd.x = Math.min(3, G.fd.x + 1); fdNext(SD()); if (G.fd.x === 3) { G.fd.turn = 1 - G.fd.turn; flash(`Three strikes - ${G.fd.names[SD()] || (SD() === 'L' ? 'left' : 'right') + ' side'} can steal.`); } }
   G.fd.xKey = Date.now(); renderAll(); setTimeout(() => { G.fd.xKey = 0; publish(); }, 1700);
 }
 $('fdStrike').onclick = () => fdStrike();
@@ -1142,13 +1168,13 @@ $('fdMiss').innerHTML = window.T32_SHOW.feud.miss.map(([n, r]) => `<button data-
 $('fdMiss').onclick = e => { const b = e.target.closest('[data-miss]'); if (b) fdStrike(b.dataset.miss); };
 $('fdClearX').onclick = () => { G.fd.x = 0; G.fd.xKey = 0; renderAll(); };
 $('fdTurn').onclick = () => { G.fd.turn = 1 - G.fd.turn; renderAll(); };
-function fdAward(side) { if (!G.fd.bank) return flash('The bank is empty - flip some answers first.', 'warn'); snap(); const pts = G.fd.bank; G.fd[side ? 'sb' : 'sa'] += pts; G.fd.bank = 0; G.fd.on = true; G.air.main = true; const t = G.fd[side ? 'b' : 'a']; flash(`${pts} points to ${t ? TEAM[t].nick : side ? 'the right' : 'the left'}.`); log(`Feud: ${pts} to ${t ? TEAM[t].nick : side ? 'right' : 'left'}`); renderAll(); }
+function fdAward(side) { if (!G.fd.bank) return flash('The bank is empty - flip some answers first.', 'warn'); snap(); const pts = G.fd.bank; G.fd[side ? 'sb' : 'sa'] += pts; G.fd.bank = 0; G.fd.x = 0; G.fd.on = true; G.air.main = true; const nm = G.fd.names[side ? 'R' : 'L'] || (side ? 'the right side' : 'the left side'); flash(`${pts} to ${nm}.`); log(`Feud: ${pts} to ${nm}`); renderAll(); }
 $('fdAwA').onclick = () => fdAward(0);
 $('fdAwB').onclick = () => fdAward(1);
 $('fdShow').onclick = () => { G.fd.on = true; G.air.main = true; renderAll(); };
 $('fdScoreReset').onclick = () => { snap(); G.fd.sa = G.fd.sb = 0; renderAll(); };
 function renderFD() {
-  $('fdTA').innerHTML = teamOpts(G.fd.a); $('fdTB').innerHTML = teamOpts(G.fd.b);
+  ['L', 'R'].forEach(k => { if (document.activeElement !== $('fdName' + k)) $('fdName' + k).value = G.fd.names[k] || ''; $('fdSide' + k).innerHTML = G.fd.sides[k].map((id, i) => `<div class="tm ${G.fd.mode !== 'all' && SD() === k && fdCur(k) === id ? 'act' : ''} ${G.teams[id].out ? 'out' : ''}" data-t="${id}" style="--c1:${TEAM[id].c1};grid-template-columns:22px 32px 1fr auto auto"><span class="ix">${i + 1}</span><img src="${T32.logo(id)}" alt=""><span class="n">${esc(TEAM[id].nick)}</span><button data-up title="Move up">&uarr;</button><button data-sw title="Move to the other side">&#8644;</button></div>`).join('') || '<div class="mut">empty</div>'; });
   if (document.activeElement !== $('fdQ')) $('fdQ').value = G.fd.q; if (document.activeElement !== $('fdA')) $('fdA').value = G.fd.raw;
   $('fdQShow').textContent = G.fd.q; $('fdKind').value = G.fd.kind; $('fdMode').value = G.fd.mode; $('fdOutAt').value = G.fd.outAt || 0; $('fdKeep').value = G.fd.keep || 0;
   const all = G.fd.mode === 'all';
@@ -1157,11 +1183,11 @@ function renderFD() {
   $('fdClock').style.display = all ? '' : 'none';
   $('fdClock').innerHTML = t ? `<img src="${T32.logo(t)}"><div><div class="t">${esc(TEAM[t].city + ' ' + nick(t))}</div><div class="s">on the clock - click the answer they give, or Wrong</div></div>` : '<div class="t">Load the board</div>';
   if (all) $('fdTally').innerHTML = '<table class="tbl"><tr><th>Team</th><th>Found</th><th>Strikes</th></tr>' + G.fd.field.map(id => { const T = G.fd.tally[id] || { r: 0, x: 0 }; return `<tr class="${T.out ? 'taken' : ''} ${id === t ? 'tgt' : ''}"><td>${tLogo(id)} ${esc(TEAM[id].nick)}</td><td><b>${T.r}</b></td><td class="bad">${'X'.repeat(T.x)}${T.out ? ' out' : ''}</td></tr>`; }).join('') + '</table>';
-  $('fdBoard').innerHTML = G.fd.answers.map((a, i) => `<button data-i="${i}" class="${a.shown ? 'on' : ''}" style="display:flex;justify-content:space-between;width:100%;margin-bottom:3px"><span>${i + 1}. ${esc(a.a)}${a.by ? ' <span class="mut">(' + esc(TEAM[a.by].nick) + ')</span>' : ''}</span><b>${G.fd.kind === 'rank' ? '#' + a.p : a.p}</b></button>`).join('') + (all ? '' : `<div>Bank <b>${G.fd.bank}</b> &nbsp; Strikes <b class="bad">${'X'.repeat(G.fd.x) || '-'}</b> &nbsp; Control: <b>${G.fd[G.fd.turn ? 'b' : 'a'] ? esc(TEAM[G.fd[G.fd.turn ? 'b' : 'a']].nick) : '-'}</b></div>`);
-  $('fdScores').innerHTML = `${G.fd.a ? esc(TEAM[G.fd.a].nick) : 'Left'} <b>${G.fd.sa}</b> &nbsp; ${G.fd.b ? esc(TEAM[G.fd.b].nick) : 'Right'} <b>${G.fd.sb}</b>`;
+  $('fdBoard').innerHTML = G.fd.answers.map((a, i) => `<button data-i="${i}" class="${a.shown ? 'on' : ''}" style="display:flex;justify-content:space-between;width:100%;margin-bottom:3px"><span>${i + 1}. ${esc(a.a)}${a.by ? ' <span class="mut">(' + esc(TEAM[a.by].nick) + ')</span>' : ''}</span><b>${G.fd.kind === 'rank' ? '#' + a.p : a.p}</b></button>`).join('') + (all ? '' : `<div>Bank <b>${G.fd.bank}</b> &nbsp; Strikes <b class="bad">${'X'.repeat(G.fd.x) || '-'}</b> &nbsp; Control: <b>${esc(G.fd.names[SD()] || (SD() === 'L' ? 'Left' : 'Right'))}</b>${fdCur(SD()) ? ' - ' + esc(TEAM[fdCur(SD())].nick) + ' answering' : ''}</div>`);
+  $('fdScores').innerHTML = `${esc(G.fd.names.L || 'Left')} <b>${G.fd.sa}</b> &nbsp; ${esc(G.fd.names.R || 'Right')} <b>${G.fd.sb}</b>`;
 }
 function fdView(v) {
-  if (!G.air.main || !G.fd.on || !G.fd.answers.length) { v.hdr = { round: 'Round of 8 / Family Feud', text: G.fd.q || 'Survey says' }; return; }
+  if (!G.air.main || !G.fd.on || !G.fd.answers.length) { v.hdr = { round: 'Round of 8', text: G.fd.q || 'Survey says' }; return; }
   const chip = (id, sc) => id ? { id, nick: nick(id), label: nick(id), c1: TEAM[id].c1, c2: TEAM[id].c2, score: sc } : { id: '', label: '', c1: T32.NAVY, c2: T32.SKY, score: sc };
   if (G.fd.mode === 'all') {
     const t = fdActive();
@@ -1170,7 +1196,8 @@ function fdView(v) {
       tally: G.fd.field.map(id => ({ id, r: (G.fd.tally[id] || {}).r || 0, x: (G.fd.tally[id] || {}).x || 0, out: !!(G.fd.tally[id] || {}).out, act: id === t })), x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey, miss: G.fd.xKey ? G.fd.miss : '' };
     return;
   }
-  v.feud = { key: 'fd-' + norm(G.fd.q), q: G.fd.q, answers: G.fd.answers.map(a => ({ a: a.a, p: a.p, pd: G.fd.kind === 'rank' ? '#' + a.p : a.p, shown: a.shown })), bank: G.fd.bank, a: chip(G.fd.a, G.fd.sa), b: chip(G.fd.b, G.fd.sb), turn: G.fd.turn, x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey };
+  const side = k => ({ name: G.fd.names[k] || '', ids: G.fd.sides[k], cur: (G.fd.ix[k] || 0) % Math.max(1, G.fd.sides[k].length), on: SD() === k && !G.fd.lost, score: k === 'L' ? G.fd.sa : G.fd.sb, lost: G.fd.lost === k });
+  v.feud = { key: 'fd-' + norm(G.fd.q), mode: 'teams', q: G.fd.q, answers: G.fd.answers.map(a => ({ a: a.a, p: a.p, pd: G.fd.kind === 'rank' ? '#' + a.p : a.p, shown: a.shown })), bank: G.fd.bank, L: side('L'), R: side('R'), x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey, miss: G.fd.xKey ? G.fd.miss : '' };
 }
 
 // ================= ROSTER ROULETTE: 2010s Super Bowl champions' starters =================
@@ -1243,7 +1270,7 @@ function renderRR() {
 }
 function rrView(v) {
   const t = roT();
-  v.hdr = { round: 'Round of 4 / Roster Roulette', text: t ? `Name a starter from the Super Bowl ${t.sb} ${TEAM[t.t].nick}` : 'Spin the wheel' };
+  v.hdr = { round: 'Round of 4', text: t ? `Name a starter from the Super Bowl ${t.sb} ${TEAM[t.t].nick}` : 'Spin the wheel' };
   if (!G.air.main || !t) return;
   if (G.rr.air === 'reels' && G.rr.spin) { v.reels = { key: 'rr' + G.rr.spin.id, spinning: !!(G.rr.spin.spin && G.rr.spin.strip), items: [{ label: 'SUPER BOWL CHAMP', pick: t.short, strip: G.rr.spin.strip, w: 760 }] }; return; }
   const R = roRoster(), rows = R.map(([pos, name], i) => ({ pos, name: G.rr.found[i] != null ? name : '', by: G.rr.found[i] || null }));
@@ -1289,7 +1316,7 @@ $('rcYes').onclick = rcYes; $('rcNo').onclick = rcNo;
 $('rcShow').onclick = () => { G.rc.on = true; G.air.main = true; renderAll(); };
 function rcView(v) {
   const R = RECALL[G.rc.list];
-  v.hdr = { round: 'Football Recall', text: `${R.src[0].replace(/^List of /, '')} - go backwards` };
+  v.hdr = { round: 'Bonus', text: `${R.src[0].replace(/^List of /, '')} - go backwards` };
   if (!G.air.main || !G.rc.on || !G.rc.a) return;
   const chip = (id, out) => id ? { id, nick: nick(id), label: nick(id), c1: TEAM[id].c1, c2: TEAM[id].c2, score: G.rc.chain.filter(c => G.rc[c.by ? 'b' : 'a'] === id).length } : null;
   const chain = G.rc.chain.slice(-3).map((c, i, a) => ({ y: c.y, a: c.a, tone: i < a.length - 1 ? 'old' : '' }));
@@ -1321,7 +1348,7 @@ function leftBadge(id) {
   if (G.tab === 'pp' && G.pp.list) { const s = ppStatus()[id], p = G.pp.picks[id]; if (!p) return '<span class="st wait">-</span>'; return `<span class="st ${s.tone === 'wait' ? 'wait' : s.tone}">${p.rev ? (p.bust ? 'X' : '#' + p.dr) : '?'}</span>`; }
   if (G.tab === 'qb') { const p = G.qb.picks[id], s = qbStatus()[id]; if (!s) return G.teams[id].out ? '<span class="st out">out</span>' : ''; if (!p) return '<span class="st wait">-</span>'; return `<span class="st ${s.tone}">${p.rev ? p.td : '?'}</span>`; }
   if (G.tab === 'dr') return `<span class="st in">${drTotal(id)}</span>`;
-  if (G.tab === 'tt') return `<span class="st in">${G.tt.totals[id] || 0}</span>`;
+  if (G.tab === 'tt') { if (G.tt.fin.on && G.tt.fin.a && G.tt.fin.b) { if (id !== G.tt.fin.a && id !== G.tt.fin.b) return ''; return `<span class="st in">${ttFinPoints().pts[id]} won</span>`; } return `<span class="st in">${G.tt.totals[id] || 0}</span>`; }
   if (G.tab === 'rr') { if ((G.rr.outs || []).includes(id)) return '<span class="st out">out</span>'; if (!(G.rr.start || []).includes(id)) return ''; return `<span class="st in">${Object.values(G.rr.found || {}).filter(x => x === id).length}</span>`; }
   return G.teams[id].out ? '<span class="st out">out</span>' : '';
 }
@@ -1345,11 +1372,23 @@ $('az').onclick = () => { snap(); G.order = G.order.slice().sort((a, b) => TEAM[
 function scoreTicker() {
   const ids = alive();
   if (G.tab === 'dr') return { title: 'Draft', items: ids.slice().sort((a, b) => drTotal(b) - drTotal(a)).map(id => ({ team: id, txt: String(drTotal(id)) })) };
+  if (G.tab === 'tt' && G.tt.fin.on && G.tt.fin.a && G.tt.fin.b) { const P = ttFinPoints().pts; return { title: 'Rounds won', items: [G.tt.fin.a, G.tt.fin.b].map(id => ({ team: id, txt: String(P[id]) })) }; }
   if (G.tab === 'tt') return { title: 'Off (low wins)', items: ids.slice().sort((a, b) => (G.tt.totals[a] || 0) - (G.tt.totals[b] || 0)).map(id => ({ team: id, txt: String(G.tt.totals[id] || 0) })) };
   if (G.tab === 'rr') return { title: 'Roster Roulette', items: (G.rr.start || []).map(id => ({ team: id, tone: (G.rr.outs || []).includes(id) ? 'out' : '', txt: (G.rr.outs || []).includes(id) ? 'OUT' : 'IN' })) };
   if (G.tab === 'fd' && G.fd.mode === 'all') return { title: 'Family Feud', items: G.fd.field.map(id => ({ team: id, tone: (G.fd.tally[id] || {}).out ? 'out' : '', txt: String((G.fd.tally[id] || {}).r || 0) })) };
-  if (G.tab === 'fd') return { title: 'Family Feud', items: [G.fd.a, G.fd.b].filter(Boolean).map((id, i) => ({ team: id, txt: String(i ? G.fd.sb : G.fd.sa) })) };
+  if (G.tab === 'fd') return { title: 'Family Feud', items: [...G.fd.sides.L.map(id => ({ team: id, tone: G.fd.lost === 'L' ? 'out' : '', txt: String(G.fd.sa) })), ...G.fd.sides.R.map(id => ({ team: id, tone: G.fd.lost === 'R' ? 'out' : '', txt: String(G.fd.sb) }))] };
   return null;
+}
+const ROUND_NAME = { pp: 'Round of 32', qb: 'Round of 16', fd: 'Round of 8', rr: 'Round of 4', tt: 'Finals', rc: 'Bonus' };
+function roundResults(g) {
+  let field = [], isOut = id => G.teams[id].out;
+  if (g === 'pp') { field = G.order.slice(); const st = G.pp.list ? ppStatus() : {}; isOut = id => G.teams[id].out || (st[id] || {}).tone === 'out'; }
+  else if (g === 'qb') { field = qbField(); const st = qbStatus(); isOut = id => G.teams[id].out || (st[id] || {}).tone === 'out'; }
+  else if (g === 'fd') { field = G.fd.mode === 'all' ? G.fd.field.slice() : [...G.fd.sides.L, ...G.fd.sides.R]; isOut = id => G.teams[id].out || (G.fd.mode === 'all' ? !!(G.fd.tally[id] || {}).out : !!(G.fd.lost && G.fd.sides[G.fd.lost].includes(id))); }
+  else if (g === 'rr') { field = (G.rr.start || []).slice(); isOut = id => G.teams[id].out || (G.rr.outs || []).includes(id); }
+  else if (g === 'tt') { field = [G.tt.fin.a, G.tt.fin.b].filter(Boolean); isOut = id => G.tt.fin.champ ? id !== G.tt.fin.champ : G.teams[id].out; }
+  else field = G.order.slice();
+  return { adv: field.filter(id => !isOut(id)), out: field.filter(isOut) };
 }
 function buildView() {
   const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab;
@@ -1363,6 +1402,7 @@ function buildView() {
     else if (G.tk === 'out') v.ticker = { title: 'Eliminated', tone: 'out', items: G.order.filter(id => G.teams[id].out).map(id => ({ team: id, tone: 'out' })) };
     else v.ticker = { title: G.tk === 'safe' ? 'Still alive' : 'The field', tone: 'safe', items: (G.tk === 'safe' ? alive() : G.order).map(id => ({ team: id, tone: G.teams[id].out ? 'out' : 'safe' })) };
   }
+  if (G.res) { const g2 = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab, r = roundResults(g2); v.results = { key: g2 + r.adv.join() + '|' + r.out.join(), title: `${ROUND_NAME[g2] || ''} results`, adv: r.adv, out: r.out, advWord: g2 === 'tt' && G.tt.fin.champ ? 'Champion' : 'Advanced' }; }
   if (pop) v.pop = pop;
   return v;
 }
@@ -1392,7 +1432,7 @@ $('tkMode').onchange = e => { G.tk = e.target.value; renderAll(); };
 $('layMode').onchange = e => { const L = curLay(); L.mode = e.target.value; L.x = 0; L.y = 0; renderAll(); };
 $('layReset').onclick = () => { const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab; G.lays[g] = LAY_DEF(g); renderAll(); };
 $('bugOn').onchange = e => { G.bug = e.target.checked; renderAll(); };
-$('gameSel').onchange = e => { const prev = G.tab === 'setup' ? G.lastGame : G.tab; if (G.tab !== 'setup') G.lastGame = G.tab; G.tab = e.target.value; if (G.tab !== 'setup') G.lastGame = G.tab; if (G.tab !== 'setup' && G.tab !== prev) { G.live = false; popQ.length = 0; clearTimeout(popT); pop = null; G.tk = G.tab === 'pp' || G.tab === 'qb' ? 'all' : 'off'; const k = activeKey(); if (k && G[k]) G[k].cur = null; G.pp.onclock = false; G.dr.air = 'stat'; G.tt.air = 'reels'; G.rr.air = 'reels'; } G.air.main = true; renderAll(); if (G.tab === 'dr' && !BEST) setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 30); };
+$('gameSel').onchange = e => { const prev = G.tab === 'setup' ? G.lastGame : G.tab; if (G.tab !== 'setup') G.lastGame = G.tab; G.tab = e.target.value; if (G.tab !== 'setup') G.lastGame = G.tab; if (G.tab !== 'setup' && G.tab !== prev) { G.live = false; G.res = false; popQ.length = 0; clearTimeout(popT); pop = null; G.tk = G.tab === 'pp' || G.tab === 'qb' ? 'all' : 'off'; const k = activeKey(); if (k && G[k]) G[k].cur = null; G.pp.onclock = false; G.dr.air = 'stat'; G.tt.air = 'reels'; G.rr.air = 'reels'; } G.air.main = true; renderAll(); if (G.tab === 'dr' && !BEST) setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 30); };
 // drag the graphics around on the preview; wheel resizes
 (() => {
   const box = $('pvBox'); let d = null;
@@ -1403,8 +1443,9 @@ $('gameSel').onchange = e => { const prev = G.tab === 'setup' ? G.lastGame : G.t
   box.addEventListener('wheel', e => { if (G.tab === 'setup') return; e.preventDefault(); const L = curLay(); L.s = Math.max(40, Math.min(200, (L.s || 100) + (e.deltaY < 0 ? 5 : -5))); $('layS').value = L.s; clearTimeout(box._w); publish(); box._w = setTimeout(save, 300); }, { passive: false });
 })();
 $('showBtn').onclick = () => { if (G.tab === 'setup' && !G.lastGame) return flash('Pick a game first.', 'warn'); G.live = true; G.air.main = true; log('SHOW: ' + (GAME_NAME[G.tab === 'setup' ? G.lastGame : G.tab] || '')); renderAll(); };
-function killAll() { G.live = false; popQ.length = 0; clearTimeout(popT); pop = null; log('CLEAR ALL'); renderAll(); }
+function killAll() { G.live = false; G.res = false; popQ.length = 0; clearTimeout(popT); pop = null; log('CLEAR ALL'); renderAll(); }
 $('killBtn').onclick = killAll;
+$('resBtn').onclick = () => { G.res = !G.res; if (G.res) G.live = true; renderAll(); };
 $('clearAir').onclick = () => { G.air.main = !G.air.main; renderAll(); };
 $('undo').onclick = () => { const s = undoStack.pop(); if (!s) return flash('Nothing to undo.'); G = JSON.parse(s); BEST = null; renderAll(); };
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { G.tab = b.dataset.tab; G.air.main = true; renderAll(); });
@@ -1428,7 +1469,7 @@ function renderAll() {
   const L = curLay(); $('tkMode').value = G.tk; $('layMode').value = L.mode; $('layX').value = L.x; $('layY').value = L.y; $('layS').value = L.s; $('bugOn').checked = !!G.bug; $('gameSel').value = G.tab;
   $('clearAir').textContent = G.air.main ? 'Hide lower third' : 'Bring lower third back';
   const gNow = G.tab === 'setup' ? G.lastGame : G.tab;
-  $('showBtn').classList.toggle('live', !!G.live); $('showBtn').textContent = G.live ? 'ON AIR' : 'SHOW';
+  $('showBtn').classList.toggle('live', !!G.live); $('resBtn').classList.toggle('on', !!G.res); $('showBtn').textContent = G.live ? 'ON AIR' : 'SHOW';
   $('posGame').textContent = GAME_NAME[gNow] || '-'; $('pvTtl').textContent = G.live ? 'On air' : 'Preview (not on screen)';
   $('clearAir').classList.toggle('on', !G.air.main);
   renderLeft();

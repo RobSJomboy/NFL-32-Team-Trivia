@@ -23,9 +23,9 @@ html.no-anim .t32-stage *, html.no-anim .t32-stage *::before { animation:none !i
 }
 
 /* ---- header tab (round + prompt) ---- */
-.hdr { display:flex; align-items:center; height:52px; background-color:var(--navy2); padding:0 26px 0 0; border-left:6px solid var(--sky); }
-.hdr img { width:68px; height:68px; margin:-8px 14px -8px -38px; filter:drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
-.hdr-r { font:400 21px/1 var(--fl); color:var(--sky); letter-spacing:.04em; margin-right:18px; text-transform:uppercase; }
+.hdr { display:flex; align-items:center; height:56px; background-color:var(--navy2); padding:0 28px 0 8px; border-left:6px solid var(--sky); white-space:nowrap; box-sizing:border-box; }
+.hdr img { width:44px; height:44px; flex:none; margin-right:14px; }
+.hdr-r { font:400 21px/1 var(--fl); color:var(--sky); letter-spacing:.04em; margin-right:18px; text-transform:uppercase; white-space:nowrap; flex:none; padding-right:18px; border-right:2px solid rgba(25,178,236,.35); }
 .hdr-t { font:700 34px/1 var(--fd); text-transform:uppercase; letter-spacing:.01em; white-space:nowrap; }
 
 /* ---- lower third ---- */
@@ -98,6 +98,31 @@ html.no-anim .t32-stage *, html.no-anim .t32-stage *::before { animation:none !i
 .fd-p { align-self:stretch; width:96px; display:grid; place-items:center; background:var(--navy); color:#fff; font:800 46px/1 var(--fd); }
 .fd-x { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:24px; pointer-events:none; animation:t32xfade 1.6s 1 both; }
 .fd-x i { font:normal 800 260px/1 var(--fd); color:var(--red); -webkit-text-stroke:8px #fff; text-shadow:0 8px 20px rgba(0,0,0,.5); animation:t32stamp .35s both; }
+/* feud: two sides of four */
+.fd-s4 { display:flex; align-items:center; gap:10px; height:84px; padding:0 14px; background-color:var(--navy); border:3px solid #2b6aa8; }
+.fd-top > .fd-s4:last-child { flex-direction:row-reverse; }
+.fd-s4n { font:400 18px/1.1 var(--fl); color:var(--sky); text-transform:uppercase; letter-spacing:.05em; max-width:120px; }
+.fd-s4l { display:flex; gap:5px; }
+.fd-s4l img { width:52px; height:52px; object-fit:contain; background:var(--paper); padding:4px; box-sizing:border-box; opacity:.75; }
+.fd-s4l img.cur { opacity:1; outline:4px solid #fff; outline-offset:-2px; }
+.fd-s4 b { font:800 54px/1 var(--fd); margin-left:auto; }
+.fd-top > .fd-s4:last-child b { margin-left:0; margin-right:auto; }
+.fd-s4.act { border-color:#fff; box-shadow:0 0 0 3px var(--sky); }
+.fd-s4.dead { filter:grayscale(1) brightness(.55); }
+/* advanced / eliminated panel, right side */
+.t32-res { position:absolute; right:56px; top:50%; transform:translateY(-50%); }
+.res { width:540px; background-color:var(--navy2); border-left:6px solid var(--sky); padding:18px 20px 20px; box-sizing:border-box; filter:drop-shadow(0 10px 24px rgba(0,0,0,.45)); }
+.res-t { font:800 40px/1 var(--fd); text-transform:uppercase; margin-bottom:12px; }
+.res-h { display:flex; justify-content:space-between; align-items:center; font:400 22px/1 var(--fl); letter-spacing:.06em; text-transform:uppercase; padding:8px 10px; margin:10px 0 6px; }
+.res-h b { font:800 30px/1 var(--fd); }
+.res-h.adv { background:#1d8a4a; } .res-h.out { background:var(--red); }
+.res-g { display:grid; gap:5px; } .res-g.two { grid-template-columns:1fr 1fr; }
+.res-r { display:flex; align-items:center; gap:10px; height:44px; background:var(--c1); padding-right:10px; }
+.res-r img { width:44px; height:44px; object-fit:contain; background:var(--paper); padding:4px; box-sizing:border-box; }
+.res-r span { font:800 26px/1 var(--fd); text-transform:uppercase; text-shadow:0 2px 0 rgba(0,0,0,.35); white-space:nowrap; }
+.res-r.out { filter:grayscale(1) brightness(.6); }
+.res-r.out span { text-decoration:line-through 3px var(--red); }
+.speck2, .res { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 9 -6.6'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); }
 /* round-of-8 tally strip under the board */
 .fd-strip { display:grid; gap:8px; margin-top:2px; }
 .fd-tt { display:flex; align-items:center; gap:8px; height:58px; background:var(--c1); padding:0 10px 0 5px; border-bottom:4px solid rgba(0,0,0,.35); }

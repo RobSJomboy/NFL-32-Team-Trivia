@@ -13,10 +13,12 @@ Run of show: Round of 32 Pinpoint, Round of 16 Stat Draft, Round of 8 Family Feu
 
 - **Pinpoint** - load the show list, or any jomboytrivia list. Higher rank without going over is safer; the top 16 move on. **Lock round** orders the lineup best to worst for the next round.
 - **Stat Draft** - type the player and season; the number stays hidden until **Space**. The best 8 move on.
-- **Family Feud** - teams take turns on the show board. Wrong = strike (out after 1 by default); the round ends when 4 are left. Near-miss buttons strike and show the rank.
+- **Family Feud** - two sides of 4 (split by lineup or alternate, then move teams across / reorder; top to bottom is answer order). The side in control answers down its line; 3 strikes hands the other side the steal; bank to the winner; **Left/Right side is out** eliminates all 4. Near-miss buttons strike and show the rank. ("Everyone taking turns" is still a mode.)
 - **Roster Roulette** - spin a champion; teams name its Super Bowl starters in snake order. Can't name one = out; the last 2 move on.
-- **Triple Threat finals** - season + rank wheels over three rounds; the finalist closer to the rank wins each round's point.
+- **Triple Threat finals** - season + rank wheels over three rounds; pick what it lands on and **Spin to this** (it still spins from random). The finalist closer to the rank wins the round; the scoreboard counts rounds won.
 - **Football Recall** (extra) - AP MVP, Super Bowl champions, Super Bowl MVP or No. 1 picks, going backwards.
+
+**RESULTS** (top bar) flashes who advanced and who's out for the current round on the right side of the screen; centered games slide left to make room.
 
 Keys: Space reveal (Pinpoint) - Esc clear lower third - X strike, 1-8 flip (Feud) - C / W (Recall) - Cmd/Ctrl+Z undo.
 Pick the round in **Game** (top bar); only that game's controls show. Switching games clears everything (graphics, pop-ups, last lower third) until you press **SHOW**; Pinpoint and Stat Draft switch the standings ticker on, other games switch it off; after that everything you click goes on screen. Red **CLEAR ALL** (or F9) takes everything off, ticker included. Each game remembers its own spot: Pinpoint defaults to bottom left, every other game to the middle of the screen. Drag the preview to move it, scroll to resize, or type x / y / size %; **Reset spot** puts it back. **Title top-left** puts the game's name in the corner.
