@@ -143,7 +143,7 @@
   <div id="left">
     <div class="row" style="justify-content:space-between;margin-bottom:6px"><b id="leftTtl">Lineup</b><span class="mut" id="leftSub"></span></div>
     <div class="tl" id="teamList"></div>
-    <div class="row" style="margin-top:8px"><button id="shuffle">Shuffle order</button><button id="az">A-Z</button></div>
+    <div class="row" style="margin-top:8px"><button id="shuffle">Shuffle order</button><button id="az" title="Sort by team name (Bears, Bengals, Bills...)">A-Z by team name</button></div>
     <div class="mut" style="margin-top:4px">Click a team to put it on the clock. Drag to reorder.</div>
   </div>
 
@@ -1339,7 +1339,7 @@ $('teamList').ondragover = e => e.preventDefault();
 $('teamList').ondrop = e => { e.preventDefault(); const d = e.target.closest('[data-t]'); if (!d || !dragId || d.dataset.t === dragId) return; snap(); const o = G.order.filter(x => x !== dragId); o.splice(o.indexOf(d.dataset.t), 0, dragId); G.order = o; dragId = null; renderAll(); };
 $('teamList').ondragend = () => { dragId = null; renderLeft(); };
 $('shuffle').onclick = () => { snap(); const o = G.order.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } G.order = o; renderAll(); };
-$('az').onclick = () => { snap(); G.order = G.order.slice().sort((a, b) => (TEAM[a].city + TEAM[a].nick).localeCompare(TEAM[b].city + TEAM[b].nick)); renderAll(); };
+$('az').onclick = () => { snap(); G.order = G.order.slice().sort((a, b) => TEAM[a].nick.localeCompare(TEAM[b].nick, 'en', { numeric: true })); renderAll(); };
 
 // ================= view + publish =================
 function scoreTicker() {
