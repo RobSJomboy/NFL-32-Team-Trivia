@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Graduate&display=block" rel="stylesheet">
-<link rel="stylesheet" href="t32.css?v=202611301455">
+<link rel="stylesheet" href="t32.css?v=202611301519">
 <style>
   :root { --navy:#0b3f78; --navy2:#082d57; --sky:#19b2ec; --bg:#e9ebee; --card:#fff; --line:#cfd5dc; --ink:#14202c; --mut:#66727f; --ok:#1d8a4a; --bad:#c8242c; --warn:#b7791f; }
   * { box-sizing:border-box; }
@@ -123,7 +123,7 @@
   <div class="tb-brand"><img src="logos/JMF.png" alt=""><div class="ttl">NFL 32 Team Trivia</div></div>
   <div class="tb-group">
     <span class="tb-lab">Game</span>
-    <select id="gameSel"><option value="pp">Pinpoint</option><option value="qb">Stat Draft</option><option value="tt">Triple Threat</option><option value="fd">Family Feud</option><option value="rr">Roster Roulette</option><option value="rc">Football Recall</option><option value="setup">Teams &amp; setup</option></select>
+    <select id="gameSel"><option value="pp">Round of 32 &middot; Pinpoint</option><option value="qb">Round of 16 &middot; Stat Draft</option><option value="fd">Round of 8 &middot; Family Feud</option><option value="rr">Round of 4 &middot; Roster Roulette</option><option value="tt">Finals &middot; Triple Threat</option><option value="rc">Extra &middot; Football Recall</option><option value="setup">Teams &amp; setup</option></select>
     <button id="showBtn" class="tb-show" title="Put this game on screen">SHOW</button>
     <button id="killBtn" class="tb-kill" title="Take everything off the screen (F9)">CLEAR ALL</button>
   </div>
@@ -156,6 +156,8 @@
     <!-- ===================== PINPOINT ===================== -->
     <div class="pane" data-pane="pp">
       <div class="card" id="ppNoList">
+        <h3>The show's list</h3>
+        <div class="row"><button class="pri" id="ppShowList" style="font-size:16px">Load the show list</button><span class="mut">from the All-32 Spreadsheet (PFR numbers); ranks past 100 show as "over"</span></div>
         <h3>Today's jomboytrivia list</h3>
         <div class="row"><select id="trvKind"><option value="fpd">Football Pinpoint (Top 100)</option><option value="fpm">Football Pinpoint Mini (Top 10)</option></select>
           <select id="trvDate" style="min-width:300px"></select><button id="trvRefresh">Refresh</button><button class="pri" id="trvLoad">Load this list</button></div>
@@ -225,7 +227,7 @@
 
     <!-- ===================== TRIPLE THREAT ===================== -->
     <div class="pane" data-pane="qb">
-      <div class="card"><div class="row" style="justify-content:space-between"><div><div class="mut">Stat Draft</div><div class="big-q">Most passing TDs in a single season</div></div>
+      <div class="card"><div class="row" style="justify-content:space-between"><div><div class="mut">Stat Draft</div><div class="big-q" id="qbQ"></div></div>
         <div class="row"><label>Eliminate the lowest <input id="qbCut" type="number" min="0" max="31"></label><button id="qbOrder">Order lineup by Pinpoint</button><button id="qbRestart" class="no">Restart round</button></div></div>
         <div class="mut" id="qbFieldNote" style="margin-top:4px"></div></div>
       <div class="grid2">
@@ -240,11 +242,17 @@
           <div class="card"><h3>Standings</h3><div id="qbStand"></div>
             <div class="row" style="margin-top:8px"><button id="qbLockRound" class="no">Lock round: mark eliminated teams out</button></div></div>
         </div>
-        <div class="card"><h3>Best single seasons (reference)</h3><div class="mut">Season lines checked against ESPN; click a row to use it.</div><div class="list" id="qbRef" style="max-height:780px;margin-top:6px"></div></div>
+        <div class="card"><h3>Best single seasons since 2000 (reference)</h3><div class="mut">From the show sheet (PFR); click a row to use it.</div><div class="list" id="qbRef" style="max-height:780px;margin-top:6px"></div></div>
       </div>
     </div>
 
     <div class="pane" data-pane="tt">
+      <div class="card"><div class="row" style="justify-content:space-between"><div><div class="mut">Finals &middot; Triple Threat</div><div class="big-q" id="ttQ"></div></div>
+        <label><input type="checkbox" id="ttFinOn"> Finals rules</label></div>
+        <div class="row" style="margin-top:6px">Left <select id="ttFA"></select> Right <select id="ttFB"></select>
+          <span style="margin-left:10px">Round:</span><button data-rd="1">1 &middot; 2020-2025</button><button data-rd="2">2 &middot; 2010-2019</button><button data-rd="3">3 &middot; 2000-2009</button>
+          <button id="ttChamp" class="go">Crown champion</button></div>
+        <div class="mut" id="ttFinNote" style="margin-top:6px"></div></div>
       <div class="grid2">
         <div>
           <div class="card"><h3>Spin</h3>
@@ -275,8 +283,9 @@
       <div class="grid2">
         <div>
           <div class="card"><h3>Round of 8</h3>
-            <div class="row"><button class="pri" id="fdPreset8">Load: 8 defensive players in the NFL Top 100's top 25</button></div>
-            <div class="mut" style="margin-top:4px">Ranks checked against NFL.com's Top 100 Players of 2026 (<a href="https://www.nfl.com/news/top-100-players-of-2026-nos-10-1" target="_blank">10-1</a>, <a href="https://www.nfl.com/news/top-100-players-of-2026-nos-20-11" target="_blank">20-11</a>, <a href="https://www.nfl.com/news/top-100-players-of-2026-nos-30-21" target="_blank">30-21</a>): no other defender is in the top 25.</div></div>
+            <div class="row"><button class="pri" id="fdPreset8">Load the show board</button></div>
+            <div class="row" style="margin-top:6px"><span class="mut">Close but wrong (strikes + shows the rank):</span></div><div class="row" id="fdMiss" style="margin-top:4px"></div>
+            <div class="mut" style="margin-top:4px" id="fdSrcNote"></div></div>
           <div class="card"><h3>Questions from the sheet</h3>
             <div class="row"><select id="fdSheetQ" style="flex:1;min-width:0"></select><button class="pri" id="fdSheetLoad">Load</button><button id="fdSheetRefresh" title="Pull the latest from Google Sheets">Refresh</button></div>
             <div class="mut" id="fdSheetSrc" style="margin-top:4px"></div></div>
@@ -295,7 +304,7 @@
             <div class="row" style="margin-top:8px"><button class="no" id="fdStrike">Wrong / strike <span class="kbd">X</span></button><span class="fd-all"><button id="fdSkip">Skip turn</button></span><span class="fd-duel"><button id="fdClearX">Clear strikes</button><button id="fdTurn">Switch control</button></span><button id="fdShow">Show board</button></div>
             <div class="row fd-duel" style="margin-top:8px"><button class="go" id="fdAwA">Bank to left</button><button class="go" id="fdAwB">Bank to right</button></div>
             <div class="row fd-duel" style="margin-top:8px">Scores: <span id="fdScores"></span> <button id="fdScoreReset">Reset scores</button></div>
-            <div class="fd-all" style="margin-top:8px"><div class="row"><label>Out after <input id="fdOutAt" type="number" min="0" max="9" style="width:55px"> strikes</label><span class="mut">0 = nobody goes out on strikes</span></div>
+            <div class="fd-all" style="margin-top:8px"><div class="row"><label>Out after <input id="fdOutAt" type="number" min="0" max="9" style="width:55px"> strikes</label><label>round ends when <input id="fdKeep" type="number" min="0" max="31" style="width:55px"> are left</label><span class="mut">(0 = off)</span></div>
               <div id="fdTally" style="margin-top:6px"></div>
               <div class="row" style="margin-top:6px"><button id="fdLockRound" class="no">Lock round: mark struck-out teams out</button></div></div></div>
         </div>
@@ -304,21 +313,23 @@
 
     <!-- ===================== ROSTER ROULETTE ===================== -->
     <div class="pane" data-pane="rr">
+      <div class="card"><div class="mut">Round of 4 &middot; Roster Roulette</div><div class="big-q" id="rrQ"></div>
+        <div class="mut">Snake order. Can't name one (or name a wrong one) and you're out. Last 2 standing move on. Answer key: each champ's Super Bowl starting lineup from the All-32 Spreadsheet.</div></div>
       <div class="grid2">
         <div>
           <div class="card"><h3>Spin</h3>
-            <div class="row"><button class="pri" id="rrSpin" style="font-size:18px;padding:8px 18px">SPIN</button><button id="rrShowReels">Show wheels</button>
-              <label>Seasons <input id="rrY0" type="number"> to <input id="rrY1" type="number"></label></div>
-            <div class="row" style="margin-top:6px">or set it: <select id="rrFTeam"></select><input id="rrFYear" type="number"><button id="rrSet">Set</button></div>
+            <div class="row"><button class="pri" id="rrSpin" style="font-size:18px;padding:8px 18px">SPIN</button><span>or pick:</span><select id="rrPick"></select><button id="rrSet">Set</button></div>
+            <div class="row" style="margin-top:6px"><button id="rrShowReels">Show wheel</button><button id="rrShowBoard">Show roster board</button></div>
             <div class="big-q" id="rrNow" style="margin-top:8px"></div></div>
           <div class="onclock" id="rrClock"></div>
-          <div class="card"><h3>Their player</h3>
-            <input class="srch" id="rrSearch" placeholder="Type the player, Enter to check">
-            <div class="sugg" id="rrSugg"></div><div id="rrPickInfo" style="margin-top:8px"></div>
-            <div class="row" style="margin-top:6px"><button class="go" id="rrYes">Mark correct</button><button class="no" id="rrNo">Mark wrong</button><span class="mut">for defense / O-line / anyone the list can't check</span></div></div>
-          <div class="card"><h3>Scores</h3><div id="rrScores"></div></div>
+          <div class="card"><h3>Their answer</h3>
+            <input class="srch" id="rrSearch" placeholder="Type the player they name, Enter">
+            <div class="sugg" id="rrSugg"></div>
+            <div class="row" style="margin-top:8px"><button class="no" id="rrNo" style="font-size:16px">Wrong / can't name one: OUT</button><button id="rrYes">Correct but not a starter</button><button id="rrSkip">Skip</button></div>
+            <div class="mut" id="rrPickInfo" style="margin-top:6px"></div></div>
+          <div class="card"><h3>Standing</h3><div id="rrScores"></div><div class="row" style="margin-top:6px"><button id="rrLock" class="no">Lock round: mark eliminated teams out</button></div></div>
         </div>
-        <div class="card"><h3>Roster on file <span class="mut" id="rrRosterSrc"></span></h3><div class="list" id="rrRoster" style="max-height:760px"></div></div>
+        <div class="card"><h3>Answer key <span class="mut" id="rrRosterSrc"></span></h3><div class="list" id="rrRoster" style="max-height:780px"></div></div>
       </div>
     </div>
 
@@ -373,9 +384,44 @@
 <script src="patches.js"></script>
 <script src="recall.js"></script>
 <script src="feud.js"></script>
-<script src="t32.js?v=202611301455"></script>
+<script src="keys.js"></script>
+<script src="showdata.js" onerror="void 0"></script>
+<script src="t32.js?v=202611301519"></script>
+<div id="lock" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(8,45,87,.96);color:#fff;align-items:center;justify-content:center">
+  <div style="background:#fff;color:#14202c;padding:26px 30px;border-top:6px solid #19b2ec;width:440px">
+    <div style="display:flex;align-items:center;gap:12px"><img src="logos/JMF.png" style="width:54px;height:54px" alt=""><div style="font:800 26px/1 'Barlow Condensed';text-transform:uppercase">Show answer keys</div></div>
+    <p style="margin:14px 0 10px">Enter the show password to load every round's questions and answers. This browser remembers it.</p>
+    <input id="lockPw" type="password" style="width:100%;font-size:18px;padding:8px 10px" placeholder="Password" autocomplete="off">
+    <div id="lockMsg" style="color:#c8242c;min-height:20px;margin-top:6px;font-size:13px"></div>
+    <div style="display:flex;gap:8px;margin-top:6px"><button id="lockGo" class="pri" style="font-size:16px;padding:8px 18px">Unlock</button><button id="lockSkip">Continue without answers</button></div>
+  </div>
+</div>
 <script>
-(() => {
+// Answer keys live encrypted in keys.js (public repo). Running locally, showdata.js (not committed) loads them in the clear.
+window.T32_BOOT = async start => {
+  const STUB = { src: 'locked', plan: [], pinpoint: [], qb: [], feud: { answers: [], miss: [] }, rosterTeams: [], rosters: {}, finals: [], q: {}, locked: true };
+  const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function open(pw) {
+    const L = window.T32_LOCKED; if (!L) throw new Error('no keys');
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(L.salt), iterations: L.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const txt = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(L.iv) }, key, b(L.ct)));
+    return JSON.parse(txt);
+  }
+  const go = data => { window.T32_SHOW = data; document.getElementById('lock').style.display = 'none'; start(); };
+  if (window.T32_SHOW) return start();
+  let saved = null; try { saved = localStorage.getItem('t32_pw'); } catch {}
+  if (saved) { try { return go(await open(saved)); } catch { try { localStorage.removeItem('t32_pw'); } catch {} } }
+  const box = document.getElementById('lock'), inp = document.getElementById('lockPw'), msg = document.getElementById('lockMsg');
+  box.style.display = 'flex'; inp.focus();
+  const tryIt = async () => { msg.textContent = 'Checking...'; try { const d = await open(inp.value.trim()); try { localStorage.setItem('t32_pw', inp.value.trim()); } catch {} go(d); } catch { msg.textContent = "That's not the password."; } };
+  document.getElementById('lockGo').onclick = tryIt;
+  inp.onkeydown = e => { if (e.key === 'Enter') tryIt(); };
+  document.getElementById('lockSkip').onclick = () => go(STUB);
+};
+</script>
+<script>
+T32_BOOT(() => {
 const $ = id => document.getElementById(id);
 const { TEAMS, TEAM, esc, ord, fmt, shortName, norm } = T32;
 const DS = window.NPP_FPDATA, RECALL = window.T32_RECALL;
@@ -423,9 +469,9 @@ const fresh = () => ({
   qb: { field: null, cut: 8, picks: {}, active: null, cur: null, elimShown: [] },
   pp: { list: null, picks: {}, keep: 16, active: null, cur: null, autoElim: true, popSec: 4, onclock: false, elimShown: [] },
   dr: { slots: JSON.parse(JSON.stringify(DR_DEFAULT)), slot: 0, active: null, picks: {}, unique: true, air: 'stat', cur: null },
-  tt: { stats: ['pass_yds','pass_td','pass_int','rush_yds','rush_td','receptions','rec_yds','rec_td'], y0: 2000, y1: 2025, n0: 1, n1: 30, pen: 30, spin: null, active: null, cur: null, totals: {}, picks: [], air: 'reels' },
-  fd: { kind: 'pts', mode: 'duel', field: [], ti: 0, tally: {}, outAt: 0, src: '', q: '', raw: '', answers: [], a: null, b: null, sa: 0, sb: 0, bank: 0, x: 0, xKey: 0, turn: 0, on: false },
-  rr: { y0: 1990, y1: 2025, spin: null, active: null, cur: null, scores: {}, air: 'reels' },
+  tt: { fin: { on: true, a: null, b: null, round: 1 }, stats: ['pass_yds','pass_td','pass_int','rush_yds','rush_td','receptions','rec_yds','rec_td'], y0: 2000, y1: 2025, n0: 1, n1: 30, pen: 30, spin: null, active: null, cur: null, totals: {}, picks: [], air: 'reels' },
+  fd: { kind: 'pts', mode: 'duel', field: [], ti: 0, tally: {}, outAt: 1, keep: 4, src: '', q: '', raw: '', answers: [], a: null, b: null, sa: 0, sb: 0, bank: 0, x: 0, xKey: 0, turn: 0, on: false },
+  rr: { team: null, spin: null, air: 'reels', order: [], start: [], pos: 0, dir: 1, found: {}, extra: [], outs: [], done: false, xKey: 0, active: null },
   rc: { list: 'mvp', start: null, a: null, b: null, turn: 0, year: null, chain: [], over: null, prompt: null, on: false },
   air: { main: true },
 });
@@ -433,7 +479,9 @@ let G;
 try { G = Object.assign(fresh(), JSON.parse(localStorage.getItem(LSK) || 'null') || {}); } catch { G = fresh(); }
 if (!G.lays) G.lays = {};
 if (!G.qb) G.qb = { field: null, cut: 8, picks: {}, active: null, cur: null, elimShown: [] };
-G.fd = Object.assign({ kind: 'pts', mode: 'duel', field: [], ti: 0, tally: {}, outAt: 0 }, G.fd);
+if (!G.rr || !('found' in G.rr)) G.rr = { team: null, spin: null, air: 'reels', order: [], start: [], pos: 0, dir: 1, found: {}, extra: [], outs: [], done: false, xKey: 0, active: null };
+if (!G.tt.fin) G.tt.fin = { on: true, a: null, b: null, round: 1 };
+G.fd = Object.assign({ kind: 'pts', mode: 'duel', field: [], ti: 0, tally: {}, outAt: 1, keep: 4 }, G.fd);
 if (G.lay) { G.lays.pp = { mode: 'bl', x: G.lay.x || 0, y: -(G.lay.b || 0), s: G.lay.s || 100 }; delete G.lay; }
 for (const t of TEAMS) if (!G.teams[t.id]) G.teams[t.id] = { rep: '', label: '', out: false };
 const undoStack = [];
@@ -507,7 +555,7 @@ function ppReveal() {
 }
 function ppView(v) {
   const L = G.pp.list;
-  if (L) v.hdr = { round: 'Round 1 / Pinpoint', text: L.title };
+  if (L) v.hdr = { round: 'Round of 32 / Pinpoint', text: L.title };
   if (!G.air.main) return;
   const id = G.pp.cur, p = id && G.pp.picks[id];
   if (G.pp.onclock && G.pp.active) {
@@ -585,6 +633,13 @@ $('bGo').onclick = () => {
   const L = listFromSpec(bSpec());
   if (!L.rows.length) return flash('Nothing on that list.', 'warn');
   L.src = 'Built here from the jomboytrivia.com dataset'; setPPList(L);
+};
+$('ppShowList').onclick = () => {
+  if (!window.T32_SHOW.pinpoint.length) return flash('Answer keys are locked - reload and enter the password.', 'warn');
+  const S = window.T32_SHOW.pinpoint, cnt = {}; S.forEach(r => cnt[r[1]] = (cnt[r[1]] || 0) + 1);
+  const row = r => ({ id: r[0], name: r[2], rank: r[1], dr: (cnt[r[1]] > 1 ? 'T' : '') + r[1], val: r[3] });
+  const L = { title: window.T32_SHOW.q.pp || 'Show list', size: 100, unit: 'RUSH YDS', rows: S.filter(r => r[1] <= 100).map(row), over: S.filter(r => r[1] > 100).map(row), src: window.T32_SHOW.src + ' - Pro Football Reference career rushing' };
+  setPPList(L); $('ppNoList').style.display = 'none';
 };
 $('ppNewList').onclick = () => { $('ppNoList').style.display = ''; loadSchedule($('trvKind').value); };
 $('ppKeep').onchange = e => { snap(); G.pp.keep = Math.max(1, +e.target.value || 16); renderAll(); };
@@ -773,8 +828,12 @@ function drView(v) {
   }
 }
 
-// ================= STAT DRAFT: most passing TDs in one season =================
+// ================= STAT DRAFT (round of 16) =================
+const PFR_TM = { NWE: 'NE', KAN: 'KC', GNB: 'GB', TAM: 'TB', NOR: 'NO', SFO: 'SF', LVR: 'LV', OAK: 'LV', SDG: 'LAC', STL: 'LAR', RAM: 'LAR', RAI: 'LV', HTX: 'HOU', CLT: 'IND', CRD: 'ARI', RAV: 'BAL', OTI: 'TEN', JAX: 'JAX' };
+const tmNick = c => { const k = PFR_TM[c] || c; return TEAM[k] ? (c === 'OAK' ? 'Raiders' : c === 'SDG' ? 'Chargers' : c === 'STL' ? 'Rams' : TEAM[k].nick) : c; };
 const PTD = T32.IDX.PTD;
+const QB_SHEET = new Map(window.T32_SHOW.qb.map(([id, n, y, td, tm]) => [id + '|' + y, { id, n, y, td, tm }]));
+const QB_SHEET_BY = new Map(); for (const r of QB_SHEET.values()) { if (!QB_SHEET_BY.has(r.id)) QB_SHEET_BY.set(r.id, []); QB_SHEET_BY.get(r.id).push(r); }
 const qbField = () => G.qb.field || alive();
 const qbScore = id => { const p = G.qb.picks[id]; return p && p.rev ? p.td : null; };
 function qbStatus() {
@@ -793,11 +852,11 @@ let QB_REF = null;
 function qbRef() {
   if (QB_REF) return QB_REF;
   const rows = [];
-  for (const [id, L] of SEASONS) for (const s of L) if (s.v[PTD] >= 30) rows.push({ id, name: DS.players[id].n, y: s.y, td: s.v[PTD], teams: s.teams, ok: s.ok, fixed: Object.keys(s.fix).length > 0 });
+  for (const r of QB_SHEET.values()) if (r.td >= 25) rows.push({ id: r.id, name: r.n, y: r.y, td: r.td, teams: [r.tm], ok: true, fixed: false });
   return QB_REF = rows.sort((a, b) => b.td - a.td || a.y - b.y);
 }
 let qbLook = null;
-function qbSeasons(id) { return (SEASONS.get(id) || []).filter(s => s.v[T32.IDX.ATT] > 0); }
+function qbSeasons(id) { return (QB_SHEET_BY.get(id) || []).slice().sort((a, b) => a.y - b.y).map(r => ({ y: r.y, teams: [r.tm], v: { [PTD]: r.td } })); }
 function qbChoose(id, year) {
   const p = PLAYERS.find(x => x.id === id); if (!p) return;
   qbLook = { id, name: p.n, pos: p.pos };
@@ -814,10 +873,12 @@ function qbLockPick() {
   const key = qbLook.id + '|' + year;
   const takenBy = Object.entries(G.qb.picks).find(([t, p]) => t !== team && p.id + '|' + p.y === key);
   if (takenBy) return flash(`${qbLook.name} ${year} is already taken by the ${TEAM[takenBy[0]].nick}.`, 'warn');
-  const s = (SEASONS.get(qbLook.id) || []).find(x => x.y === year);
+  if (year < 2000) return flash('This round is seasons since 2000 only.', 'warn');
+  const sh = QB_SHEET.get(qbLook.id + '|' + year), s0 = (SEASONS.get(qbLook.id) || []).find(x => x.y === year);
+  const s = sh ? { v: { [PTD]: sh.td, [T32.IDX.ATT]: 1 }, teams: [sh.tm], ok: true, fix: {}, app: s0 ? s0.v[PTD] : null } : s0;
   snap();
   if (!G.qb.field) G.qb.field = alive();
-  G.qb.picks[team] = { id: qbLook.id, name: qbLook.name, y: year, td: s ? s.v[PTD] : 0, none: !s || !s.v[T32.IDX.ATT], teams: s ? s.teams : [], ok: !!(s && s.ok), fixed: !!(s && Object.keys(s.fix).length), rev: false };
+  G.qb.picks[team] = { id: qbLook.id, name: qbLook.name, y: year, td: s ? s.v[PTD] : 0, none: !s || !s.v[T32.IDX.ATT], teams: s ? s.teams : [], ok: !!(s && s.ok), sheet: !!sh, app: s && s.app != null && s.app !== s.v[PTD] ? s.app : null, fixed: !!(s && Object.keys(s.fix).length), rev: false };
   G.qb.cur = team; G.air.main = true; log(`${TEAM[team].nick} pick: ${qbLook.name} ${year}`);
   qbLook = null; $('qbPlayer').textContent = ''; $('qbYear').innerHTML = ''; $('qbYearTxt').value = '';
   renderAll(); $('qbSearch').focus();
@@ -832,7 +893,7 @@ function qbReveal() {
 }
 function qbSuggest() {
   const raw = $('qbSearch').value, m = raw.match(/^(.*?)[\s,']*(\d{4})\s*$/), q = m ? m[1] : raw;
-  const ps = searchPlayers(q, 8, p => p.L.some(s => s.v[T32.IDX.ATT] > 0));
+  const ps = searchPlayers(q, 8, p => QB_SHEET_BY.has(p.id));
   $('qbSugg').innerHTML = ps.map((p, i) => `<div data-id="${p.id}" data-y="${m ? m[2] : ''}" class="${i ? '' : 'hi'}"><span>${esc(p.n)} <span class="mut">${p.pos} ${yrs(p)}</span></span><span class="mut">best ${Math.max(...qbSeasons(p.id).map(s => s.v[PTD]), 0)} TD${m ? ' - ' + m[2] : ''}</span></div>`).join('');
 }
 function orderByPinpoint() {
@@ -863,7 +924,7 @@ function renderQB() {
   $('qbClock').innerHTML = a ? `<img src="${T32.logo(a)}"><div><div class="t">${esc(TEAM[a].city + ' ' + nick(a))}</div><div class="s">${G.qb.picks[a] ? 'already picked: ' + esc(G.qb.picks[a].name + ' ' + G.qb.picks[a].y) : 'on the clock'}${G.teams[a].rep ? ' / ' + esc(G.teams[a].rep) : ''}</div></div>` : '<div class="t">Click a team</div>';
   const c = G.qb.cur && G.qb.picks[G.qb.cur];
   $('qbReveal').disabled = !c || c.rev;
-  $('qbInfo').innerHTML = c ? `Last pick: <b>${esc(TEAM[G.qb.cur].nick)}</b> - ${esc(c.name)} ${c.y}: <b>${c.td} TD</b> ${c.none ? '<span class="bad">(no passing that season)</span>' : `(${esc(c.teams.join('/'))}; ${c.fixed ? 'corrected to ESPN' : c.ok ? 'ESPN-verified' : '<span class="warn">single source</span>'})`} ${c.rev ? '<span class="ok">revealed</span>' : '<span class="warn">hidden</span>'} - <a href="${T32.pfrUrl(c.id)}" target="_blank">PFR page</a>` : '';
+  $('qbInfo').innerHTML = c ? `Last pick: <b>${esc(TEAM[G.qb.cur].nick)}</b> - ${esc(c.name)} ${c.y}: <b>${c.td} TD</b> ${c.none ? '<span class="bad">(no passing that season)</span>' : `(${esc(c.teams.join('/'))}; ${c.sheet ? 'show sheet / PFR' + (c.app != null ? ` <span class="warn">(ESPN has ${c.app})</span>` : '') : '<span class="warn">not in the show sheet - app data</span>'})`} ${c.rev ? '<span class="ok">revealed</span>' : '<span class="warn">hidden</span>'} - <a href="${T32.pfrUrl(c.id)}" target="_blank">PFR page</a>` : '';
   const st = qbStatus(), sc = id => qbScore(id) ?? -1;
   $('qbStand').innerHTML = '<table class="tbl">' + F.slice().sort((x, y) => sc(y) - sc(x)).map(id => { const p = G.qb.picks[id], s2 = st[id];
     return `<tr class="clk" data-t="${id}"><td>${tLogo(id)} ${esc(TEAM[id].nick)}</td><td>${p ? esc(p.name + ' ' + p.y) : '<span class="mut">-</span>'}</td><td>${p ? (p.rev ? '<b>' + p.td + '</b>' : '<span class="warn">hidden</span>') : ''}</td><td><span class="st ${s2.tone}">${s2.tone === 'wait' ? (p ? 'not revealed' : 'to pick') : s2.tone}</span></td></tr>`; }).join('') + '</table>';
@@ -873,11 +934,11 @@ function renderQB() {
 }
 $('qbStand').onclick = e => { const tr = e.target.closest('[data-t]'); if (tr) setActive(tr.dataset.t); };
 function qbView(v) {
-  v.hdr = { round: 'Stat Draft', text: 'Most passing TDs in a single season' };
+  v.hdr = { round: 'Round of 16 / Stat Draft', text: window.T32_SHOW.q.qb || 'Stat Draft' };
   if (!G.air.main) return;
   const id = G.qb.cur, p = id && G.qb.picks[id]; if (!p) return;
   const st = qbStatus()[id] || {};
-  let sub = `${p.y} ${p.teams.length ? p.teams.map(t => TEAM[t] ? TEAM[t].nick : t).join(' / ') : ''}`.trim();
+  let sub = `${p.y} ${p.teams.length ? p.teams.map(tmNick).join(' / ') : ''}`.trim();
   if (p.rev && st.place) sub += '   /   ' + (st.tone === 'out' ? 'Eliminated' : st.tone === 'safe' ? `Safe - ${ord(st.place)} place` : `${ord(st.place)} place for now`);
   const right = !p.rev ? { big: '?', small: 'Pass TD', tone: 'hidden' } : { big: String(p.td), small: 'Pass TD', tone: p.none || !p.td ? 'bad' : 'ok' };
   v.lt = { key: `qb-${id}-${p.id}-${p.y}`, kind: 'pick', team: id, top: topLine(id), main: p.name, sub, right };
@@ -905,7 +966,21 @@ function ttSetSpin(stat, year, num, spin) {
   if (spin) setTimeout(() => { if (G.tt.spin && G.tt.spin.at && Date.now() - G.tt.spin.at > 4000) { G.tt.spin.spin = false; publish(); } }, 4600);
   renderAll();
 }
-$('ttSpin').onclick = () => { if (!G.tt.stats.length) return flash('Tick at least one stat.', 'warn'); ttSetSpin(pick(G.tt.stats), pick(range(G.tt.y0, G.tt.y1)), pick(range(G.tt.n0, G.tt.n1)), true); };
+const FIN_RANGES = { 1: [2020, 2025], 2: [2010, 2019], 3: [2000, 2009] };
+$('ttSpin').onclick = () => {
+  if (G.tt.fin.on) { const [a, b] = FIN_RANGES[G.tt.fin.round]; G.tt.y0 = a; G.tt.y1 = b; G.tt.n0 = 20; G.tt.n1 = 40; G.tt.stats = ['rec_yds']; }
+  if (!G.tt.stats.length) return flash('Tick at least one stat.', 'warn'); ttSetSpin(pick(G.tt.stats), pick(range(G.tt.y0, G.tt.y1)), pick(range(G.tt.n0, G.tt.n1)), true);
+};
+$('ttFinOn').onchange = e => { G.tt.fin.on = e.target.checked; renderAll(); };
+['ttFA', 'ttFB'].forEach(k => $(k).onchange = e => { G.tt.fin[k === 'ttFA' ? 'a' : 'b'] = e.target.value || null; if (!G.tt.active) G.tt.active = G.tt.fin.a; renderAll(); });
+document.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { G.tt.fin.round = +b.dataset.rd; const [a, c] = FIN_RANGES[G.tt.fin.round]; G.tt.y0 = a; G.tt.y1 = c; renderAll(); });
+function ttFinPoints() {
+  const f = G.tt.fin, pts = { [f.a]: 0, [f.b]: 0 }, res = [];
+  const spins = [...new Set(G.tt.picks.map(x => x.spin))];
+  for (const sp of spins) { const A = G.tt.picks.find(x => x.spin === sp && x.team === f.a), B = G.tt.picks.find(x => x.spin === sp && x.team === f.b); if (!A || !B) continue; const w = A.off < B.off ? f.a : B.off < A.off ? f.b : null; if (w) pts[w]++; res.push({ sp, w, a: A.off, b: B.off }); }
+  return { pts, res };
+}
+$('ttChamp').onclick = () => { const { pts } = ttFinPoints(), f = G.tt.fin; if (!f.a || !f.b) return flash('Pick both finalists.', 'warn'); const w = pts[f.a] > pts[f.b] ? f.a : pts[f.b] > pts[f.a] ? f.b : null; if (!w) return flash("It's tied.", 'warn'); queuePop(w, 'Champion', 'safe'); };
 $('ttSet').onclick = () => ttSetSpin($('ttFStat').value, +$('ttFYear').value, +$('ttFNum').value, false);
 $('ttShowReels').onclick = () => { G.tt.air = 'reels'; G.air.main = true; renderAll(); };
 $('ttReset').onclick = () => { if (!confirm('Reset Triple Threat scores?')) return; snap(); G.tt.totals = {}; G.tt.picks = []; G.tt.cur = null; renderAll(); };
@@ -921,6 +996,11 @@ function ttScore(p) {
   G.tt.picks.push({ spin: s.id, team, id: p.id, name: p.n, rank: r ? r.rank : null, dr: r ? r.dr : null, val: r ? r.val : 0, off });
   G.tt.totals = {}; for (const x of G.tt.picks) G.tt.totals[x.team] = (G.tt.totals[x.team] || 0) + x.off;
   G.tt.cur = { spin: s.id, team }; G.tt.air = 'pick'; G.air.main = true; log(`${TEAM[team].nick}: ${p.n} ${r ? 'ranked ' + r.dr : 'not on list'} -> ${off} off`);
+  if (G.tt.fin.on && G.tt.fin.a && G.tt.fin.b) {
+    const f = G.tt.fin, other = team === f.a ? f.b : f.a;
+    if (!G.tt.picks.some(x => x.spin === s.id && x.team === other)) G.tt.active = other;
+    else { const R0 = ttFinPoints().res.find(x => x.sp === s.id); if (R0 && R0.w) setTimeout(() => queuePop(R0.w, `Wins round ${f.round}`, 'safe'), 1800); else if (R0) flash('Same distance - nobody gets the point.', 'warn'); }
+  }
   $('ttSearch').value = ''; $('ttSugg').innerHTML = ''; renderAll();
 }
 $('ttSearch').oninput = () => {
@@ -932,6 +1012,11 @@ $('ttSearch').onkeydown = e => { if (e.key === 'Enter') { const d = $('ttSugg').
 $('ttSugg').onclick = e => { const d = e.target.closest('[data-id]'); if (d) ttScore(PLAYERS.find(p => p.id === d.dataset.id)); };
 $('ttBoard').onclick = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-id]'); if (tr) ttScore(PLAYERS.find(p => p.id === tr.dataset.id)); };
 function renderTT() {
+  const F = G.tt.fin; $('ttFinOn').checked = F.on;
+  if (F.on && !F.a && !F.b) { const al = alive(); if (al.length === 2) { F.a = al[0]; F.b = al[1]; G.tt.active = F.a; } }
+  $('ttFA').innerHTML = teamOpts(F.a); $('ttFB').innerHTML = teamOpts(F.b);
+  document.querySelectorAll('[data-rd]').forEach(b => b.classList.toggle('on', +b.dataset.rd === F.round));
+  if (F.a && F.b) { const { pts, res } = ttFinPoints(); $('ttFinNote').innerHTML = `${esc(TEAM[F.a].nick)} <b>${pts[F.a]}</b> - <b>${pts[F.b]}</b> ${esc(TEAM[F.b].nick)} &middot; ${res.map((r, i) => `spin ${i + 1}: ${r.w ? esc(TEAM[r.w].nick) : 'tie'} (${r.a} vs ${r.b} off)`).join(' &middot; ') || 'no rounds scored yet'}. Closer to the rank wins the round's point.`; } else $('ttFinNote').textContent = 'Pick the two finalists.';
   $('ttStats').innerHTML = Object.entries(T32.STATS).filter(([k, s]) => s.col != null && k !== 'games').map(([k, s]) => `<label><input type="checkbox" value="${k}" ${G.tt.stats.includes(k) ? 'checked' : ''}>${s.label}</label>`).join('');
   $('ttY0').value = G.tt.y0; $('ttY1').value = G.tt.y1; $('ttN0').value = G.tt.n0; $('ttN1').value = G.tt.n1; $('ttPen').value = G.tt.pen;
   if (!$('ttFStat').options.length) { $('ttFStat').innerHTML = Object.entries(T32.STATS).filter(([k, s]) => s.col != null).map(([k, s]) => `<option value="${k}">${s.label}</option>`).join(''); $('ttFYear').innerHTML = range(FIRST, LAST).reverse().map(y => `<option>${y}</option>`).join(''); $('ttFNum').innerHTML = range(1, 100).map(n => `<option value="${n}">${ord(n)}</option>`).join(''); }
@@ -952,7 +1037,8 @@ function renderTT() {
 $('ttScores').onclick = e => { const tr = e.target.closest('[data-t]'); if (tr) setActive(tr.dataset.t); };
 function ttView(v) {
   const s = G.tt.spin;
-  v.hdr = { round: 'Triple Threat', text: s ? `${s.year} ${T32.STATS[s.stat].label} - ${ord(s.num)}` : 'Spin the wheels' };
+  const F = G.tt.fin, fin = F.on && F.a && F.b, P = fin ? ttFinPoints().pts : null;
+  v.hdr = { round: 'Finals / Triple Threat', text: (fin ? `Round ${F.round} (${FIN_RANGES[F.round].join('-')}) - ` : '') + (s ? `${s.year} ${T32.STATS[s.stat].label} - find the ${ord(s.num)}` : 'Spin the wheels') };
   if (!G.air.main || !s) return;
   if (G.tt.air === 'pick' && G.tt.cur) {
     const c = G.tt.picks.find(x => x.spin === G.tt.cur.spin && x.team === G.tt.cur.team); if (!c) return;
@@ -961,8 +1047,10 @@ function ttView(v) {
       right: { big: String(c.off), small: c.off === 0 ? 'Bullseye' : 'Off', tone: c.off === 0 ? 'gold' : c.rank ? 'ok' : 'bad' } };
     return;
   }
-  const items = [{ label: 'STAT', pick: T32.STATS[s.stat].short, strip: s.strips && s.strips[0] }, { label: 'SEASON', pick: String(s.year), strip: s.strips && s.strips[1] }, { label: 'FIND THE', pick: ord(s.num), strip: s.strips && s.strips[2] }];
-  v.reels = { key: 'tt' + s.id, spinning: !!(s.spin && s.strips), items };
+  let items = [{ label: 'STAT', pick: T32.STATS[s.stat].short, strip: s.strips && s.strips[0] }, { label: 'SEASON', pick: String(s.year), strip: s.strips && s.strips[1] }, { label: 'FIND THE', pick: ord(s.num), strip: s.strips && s.strips[2] }];
+  if (F.on) items = items.slice(1);
+  const chip = id => ({ id, label: nick(id), c1: TEAM[id].c1, c2: TEAM[id].c2, score: P[id], act: id === G.tt.active });
+  v.reels = { key: 'tt' + s.id, spinning: !!(s.spin && s.strips), items, score: fin ? [chip(F.a), chip(F.b)] : null };
 }
 
 // ================= FAMILY FEUD =================
@@ -1007,12 +1095,13 @@ $('fdSheetLoad').onclick = () => {
   $('fdLoad').click(); G.fd.used = [...new Set([...(G.fd.used || []), q.q])]; save(); renderFeudSheet();
 };
 loadFeudSheet();
-const FD_PRESET8 = { q: "Who are the eight defensive players in the top 25 of this year's NFL 100?", kind: 'rank', mode: 'all',
-  raw: 'Myles Garrett | 1\nMicah Parsons | 8\nPatrick Surtain II | 10\nWill Anderson Jr. | 12\nBrian Burns | 14\nDanielle Hunter | 23\nMaxx Crosby | 24\nDerek Stingley Jr. | 25' };
-$('fdPreset8').onclick = () => { $('fdQ').value = FD_PRESET8.q; $('fdA').value = FD_PRESET8.raw; G.fd.kind = FD_PRESET8.kind; G.fd.mode = FD_PRESET8.mode; $('fdLoad').click(); };
+const FD_PRESET8 = { q: window.T32_SHOW.q.fd || '', kind: 'rank', mode: 'all',
+  raw: window.T32_SHOW.feud.answers.map(([n, r]) => `${n} | ${r}`).join('\n') };
+$('fdPreset8').onclick = () => { if (!window.T32_SHOW.feud.answers.length) return flash('Answer keys are locked - reload and enter the password.', 'warn'); $('fdQ').value = FD_PRESET8.q; $('fdA').value = FD_PRESET8.raw; G.fd.kind = FD_PRESET8.kind; G.fd.mode = FD_PRESET8.mode; $('fdLoad').click(); };
 $('fdKind').onchange = e => { G.fd.kind = e.target.value; save(); };
 $('fdMode').onchange = e => { G.fd.mode = e.target.value; renderAll(); };
 $('fdOutAt').onchange = e => { G.fd.outAt = Math.max(0, +e.target.value || 0); save(); };
+$('fdKeep').onchange = e => { G.fd.keep = Math.max(0, +e.target.value || 0); save(); };
 const fdActive = () => G.fd.field[G.fd.ti] || null;
 function fdAdvance() { const F = G.fd.field; for (let k = 1; k <= F.length; k++) { const i = (G.fd.ti + k) % F.length; if (!(G.fd.tally[F[i]] || {}).out) { G.fd.ti = i; return; } } }
 $('fdSkip').onclick = () => { snap(); fdAdvance(); renderAll(); };
@@ -1034,17 +1123,23 @@ $('fdBoard').onclick = e => {
   } else if (G.fd.kind !== 'rank') G.fd.bank += a.shown ? a.p : -a.p;
   G.fd.on = true; G.air.main = true; renderAll();
 };
-function fdStrike() {
-  snap();
+function fdStrike(miss) {
+  snap(); G.fd.miss = typeof miss === 'string' ? miss : '';
   if (G.fd.mode === 'all') {
     const t = fdActive(); if (!t) return;
     const T = G.fd.tally[t] = G.fd.tally[t] || { r: 0, x: 0 }; T.x++; G.fd.x = Math.min(3, T.x); log(`Feud: strike ${T.x} - ${TEAM[t].nick}`);
-    if (G.fd.outAt && T.x >= G.fd.outAt && !T.out) { T.out = true; queuePop(t, 'Eliminated'); }
+    if (G.fd.outAt && T.x >= G.fd.outAt && !T.out) {
+      T.out = true; queuePop(t, 'Eliminated');
+      const left = G.fd.field.filter(id => !(G.fd.tally[id] || {}).out);
+      if (G.fd.keep && left.length <= G.fd.keep) { left.forEach((id, k) => setTimeout(() => queuePop(id, 'Advances', 'safe'), 60 * (k + 1))); flash(`Round over: ${left.map(id => TEAM[id].nick).join(', ')} move on.`); }
+    }
     fdAdvance();
   } else G.fd.x = Math.min(3, G.fd.x + 1);
   G.fd.xKey = Date.now(); renderAll(); setTimeout(() => { G.fd.xKey = 0; publish(); }, 1700);
 }
-$('fdStrike').onclick = fdStrike;
+$('fdStrike').onclick = () => fdStrike();
+$('fdMiss').innerHTML = window.T32_SHOW.feud.miss.map(([n, r]) => `<button data-miss="${esc(n)} - #${r}">${esc(n)} <b>#${r}</b></button>`).join('');
+$('fdMiss').onclick = e => { const b = e.target.closest('[data-miss]'); if (b) fdStrike(b.dataset.miss); };
 $('fdClearX').onclick = () => { G.fd.x = 0; G.fd.xKey = 0; renderAll(); };
 $('fdTurn').onclick = () => { G.fd.turn = 1 - G.fd.turn; renderAll(); };
 function fdAward(side) { if (!G.fd.bank) return flash('The bank is empty - flip some answers first.', 'warn'); snap(); const pts = G.fd.bank; G.fd[side ? 'sb' : 'sa'] += pts; G.fd.bank = 0; G.fd.on = true; G.air.main = true; const t = G.fd[side ? 'b' : 'a']; flash(`${pts} points to ${t ? TEAM[t].nick : side ? 'the right' : 'the left'}.`); log(`Feud: ${pts} to ${t ? TEAM[t].nick : side ? 'right' : 'left'}`); renderAll(); }
@@ -1055,7 +1150,7 @@ $('fdScoreReset').onclick = () => { snap(); G.fd.sa = G.fd.sb = 0; renderAll(); 
 function renderFD() {
   $('fdTA').innerHTML = teamOpts(G.fd.a); $('fdTB').innerHTML = teamOpts(G.fd.b);
   if (document.activeElement !== $('fdQ')) $('fdQ').value = G.fd.q; if (document.activeElement !== $('fdA')) $('fdA').value = G.fd.raw;
-  $('fdQShow').textContent = G.fd.q; $('fdKind').value = G.fd.kind; $('fdMode').value = G.fd.mode; $('fdOutAt').value = G.fd.outAt || 0;
+  $('fdQShow').textContent = G.fd.q; $('fdKind').value = G.fd.kind; $('fdMode').value = G.fd.mode; $('fdOutAt').value = G.fd.outAt || 0; $('fdKeep').value = G.fd.keep || 0;
   const all = G.fd.mode === 'all';
   document.querySelectorAll('.fd-all').forEach(e => e.style.display = all ? '' : 'none'); document.querySelectorAll('.fd-duel').forEach(e => e.style.display = all ? 'none' : '');
   const t = all && fdActive();
@@ -1066,92 +1161,96 @@ function renderFD() {
   $('fdScores').innerHTML = `${G.fd.a ? esc(TEAM[G.fd.a].nick) : 'Left'} <b>${G.fd.sa}</b> &nbsp; ${G.fd.b ? esc(TEAM[G.fd.b].nick) : 'Right'} <b>${G.fd.sb}</b>`;
 }
 function fdView(v) {
-  if (!G.air.main || !G.fd.on || !G.fd.answers.length) { v.hdr = { round: 'Family Feud', text: G.fd.q || 'Survey says' }; return; }
+  if (!G.air.main || !G.fd.on || !G.fd.answers.length) { v.hdr = { round: 'Round of 8 / Family Feud', text: G.fd.q || 'Survey says' }; return; }
   const chip = (id, sc) => id ? { id, nick: nick(id), label: nick(id), c1: TEAM[id].c1, c2: TEAM[id].c2, score: sc } : { id: '', label: '', c1: T32.NAVY, c2: T32.SKY, score: sc };
   if (G.fd.mode === 'all') {
     const t = fdActive();
     v.feud = { key: 'fd-' + norm(G.fd.q), mode: 'all', q: G.fd.q, answers: G.fd.answers.map(a => ({ a: a.a, p: a.p, pd: G.fd.kind === 'rank' ? '#' + a.p : a.p, shown: a.shown })),
       on: t ? chip(t, (G.fd.tally[t] || {}).r || 0) : null, found: `${G.fd.answers.filter(a => a.shown).length}/${G.fd.answers.length}`,
-      tally: G.fd.field.map(id => ({ id, r: (G.fd.tally[id] || {}).r || 0, x: (G.fd.tally[id] || {}).x || 0, out: !!(G.fd.tally[id] || {}).out, act: id === t })), x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey };
+      tally: G.fd.field.map(id => ({ id, r: (G.fd.tally[id] || {}).r || 0, x: (G.fd.tally[id] || {}).x || 0, out: !!(G.fd.tally[id] || {}).out, act: id === t })), x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey, miss: G.fd.xKey ? G.fd.miss : '' };
     return;
   }
   v.feud = { key: 'fd-' + norm(G.fd.q), q: G.fd.q, answers: G.fd.answers.map(a => ({ a: a.a, p: a.p, pd: G.fd.kind === 'rank' ? '#' + a.p : a.p, shown: a.shown })), bank: G.fd.bank, a: chip(G.fd.a, G.fd.sa), b: chip(G.fd.b, G.fd.sb), turn: G.fd.turn, x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey };
 }
 
-// ================= ROSTER ROULETTE =================
-const ERA = { // franchise code -> [[lastSeason, name]] (first match wins)
-  ARI: [[1959, 'Chicago Cardinals'], [1987, 'St. Louis Cardinals'], [1993, 'Phoenix Cardinals']],
-  LAR: [[1945, 'Cleveland Rams'], [1994, 'Los Angeles Rams'], [2015, 'St. Louis Rams']],
-  LV: [[1981, 'Oakland Raiders'], [1994, 'Los Angeles Raiders'], [2019, 'Oakland Raiders']],
-  LAC: [[1960, 'Los Angeles Chargers'], [2016, 'San Diego Chargers']],
-  IND: [[1983, 'Baltimore Colts']], TEN: [[1996, 'Houston Oilers'], [1998, 'Tennessee Oilers']],
-  KC: [[1962, 'Dallas Texans']], NE: [[1970, 'Boston Patriots']], NYJ: [[1962, 'New York Titans']],
-  WAS: [[1932, 'Boston Braves'], [1936, 'Boston Redskins'], [2019, 'Washington Redskins'], [2021, 'Washington Football Team']],
-  PIT: [[1939, 'Pittsburgh Pirates']], DET: [[1933, 'Portsmouth Spartans']],
-};
-const eraName = (id, y) => { for (const [last, n] of ERA[id] || []) if (y <= last) return n; return TEAM[id].city + ' ' + TEAM[id].nick; };
-function roster(team, year) {
-  const ti = DS.teamIndex.indexOf(team), out = [];
-  for (const r of DS.offense) if (r[1] === ti && r[2] === year) { const id = DS.playerIndex[r[0]], p = DS.players[id]; if (!p) continue; const ss = (SEASONS.get(id) || []).find(x => x.y === year); const src = ss && ss.teams.length === 1 ? ss.v : r; out.push({ id, name: p.n, pos: p.pos, g: src[4], line: rosterLine(src) }); }
-  return out.sort((a, b) => (b.g - a.g) || a.name.localeCompare(b.name));
-}
-function rosterLine(r) { const I = T32.IDX, b = []; if (r[I.ATT]) b.push(`${fmt(r[I.PYD])} pass yds`); if (r[I.CAR]) b.push(`${fmt(r[I.RYD])} rush yds`); if (r[I.REC]) b.push(`${r[I.REC]} rec, ${fmt(r[I.RECYD])} yds`); return b.join(', '); }
-function rrSetSpin(team, year, spin) {
+// ================= ROSTER ROULETTE: 2010s Super Bowl champions' starters =================
+const SB_NUM = { 2010: 'XLIV', 2011: 'XLV', 2012: 'XLVI', 2013: 'XLVII', 2014: 'XLVIII', 2015: 'XLIX', 2016: '50', 2017: 'LI', 2018: 'LII', 2019: 'LIII' };
+const RO_TEAMS = window.T32_SHOW.rosterTeams.map(([y, t, key]) => ({ key, y, t, sb: SB_NUM[y] || '', season: y - 1, short: `${SB_NUM[y] || y} ${TEAM[t] ? TEAM[t].nick : t}` }));
+const OFFP = new Set(['QB', 'RB', 'FB', 'HB', 'WR', 'TE', 'LT', 'LG', 'C', 'RG', 'RT', 'OL', 'T', 'G']);
+const roT = () => RO_TEAMS.find(x => x.key === G.rr.team);
+const roRoster = () => window.T32_SHOW.rosters[G.rr.team] || [];
+function roSync() { G.rr.active = G.rr.order[G.rr.pos] || null; }
+function roAdvance() { const n = G.rr.order.length; if (n < 2) return roSync(); let p = G.rr.pos + G.rr.dir; if (p >= n) { p = n - 1; G.rr.dir = -1; } else if (p < 0) { p = 0; G.rr.dir = 1; } G.rr.pos = p; roSync(); }
+function roStart(key, spin) {
+  const t = RO_TEAMS.find(x => x.key === key); if (!t) return;
   snap();
-  G.rr.spin = { id: Date.now(), team, year, at: Date.now(), spin, strips: spin ? [strip(TEAMS.map(t => t.nick), eraName(team, year).split(' ').slice(-1)[0]), strip(range(G.rr.y0, G.rr.y1).map(String), String(year))] : null };
-  G.rr.air = 'reels'; G.rr.cur = null; G.air.main = true; log(`Roster Roulette: ${year} ${eraName(team, year)}`);
-  if (spin) setTimeout(() => { if (G.rr.spin && Date.now() - G.rr.spin.at > 4000) { G.rr.spin.spin = false; publish(); } }, 4200);
+  Object.assign(G.rr, { team: key, found: {}, extra: [], outs: [], start: alive(), pos: 0, dir: 1, done: false, xKey: 0 });
+  G.rr.order = G.rr.start.slice(); roSync();
+  G.rr.spin = { id: Date.now(), at: Date.now(), spin, strip: spin ? strip(RO_TEAMS.map(x => x.short), t.short) : null };
+  G.rr.air = 'reels'; G.air.main = true; log(`Roster Roulette: Super Bowl ${t.sb} ${TEAM[t.t].nick}`);
+  if (spin) setTimeout(() => { if (G.rr.spin && Date.now() - G.rr.spin.at > 4000) { G.rr.spin.spin = false; publish(); } }, 4400);
   renderAll();
 }
-$('rrSpin').onclick = () => { let t, y, k = 0; do { t = pick(TEAMS).id; y = pick(range(G.rr.y0, G.rr.y1)); } while (!roster(t, y).length && k++ < 50); rrSetSpin(t, y, true); };
-$('rrSet').onclick = () => rrSetSpin($('rrFTeam').value, +$('rrFYear').value || G.rr.y1, false);
-$('rrShowReels').onclick = () => { G.rr.air = 'reels'; G.air.main = true; renderAll(); };
-['rrY0', 'rrY1'].forEach(k => $(k).onchange = e => { G.rr[k === 'rrY0' ? 'y0' : 'y1'] = +e.target.value; save(); });
-function rrJudge(name, id, ok, line) {
-  const team = G.rr.active; if (!team) return flash('Click a team on the left first.', 'warn');
-  const s = G.rr.spin; if (!s) return flash('Spin first.', 'warn');
-  snap(); const sc = G.rr.scores[team] = G.rr.scores[team] || { r: 0, w: 0 }; ok ? sc.r++ : sc.w++;
-  G.rr.cur = { team, name, id, ok, line }; G.rr.air = 'pick'; G.air.main = true; log(`${TEAM[team].nick}: ${name} ${ok ? 'correct' : 'wrong'}`);
+function roHit(i) {
+  if (!G.rr.team || G.rr.done) return; const t = G.rr.active; if (!t) return;
+  if (G.rr.found[i] != null) return flash('Already named.', 'warn');
+  snap(); G.rr.found[i] = t; log(`${TEAM[t].nick}: ${roRoster()[i][1]}`); roAdvance(); G.rr.air = 'board'; G.air.main = true;
   $('rrSearch').value = ''; $('rrSugg').innerHTML = ''; renderAll();
 }
-$('rrSearch').oninput = () => {
-  const s = G.rr.spin; const R = s ? roster(s.team, s.year) : []; const ids = new Map(R.map(r => [r.id, r]));
-  const ps = searchPlayers($('rrSearch').value, 8);
-  $('rrSugg').innerHTML = ps.map((p, i) => `<div data-id="${p.id}" class="${i ? '' : 'hi'}"><span>${esc(p.n)} <span class="mut">${p.pos} ${yrs(p)}</span></span><span class="${ids.has(p.id) ? 'ok' : 'bad'}">${ids.has(p.id) ? 'on the roster' : 'not on file'}</span></div>`).join('');
-};
-function rrChoose(id) { const s = G.rr.spin; const r = s && roster(s.team, s.year).find(x => x.id === id); const p = PLAYERS.find(x => x.id === id); rrJudge(p.n, id, !!r, r ? `${r.pos} / ${r.line}` : ''); }
-$('rrSearch').onkeydown = e => { if (e.key === 'Enter') { const d = $('rrSugg').querySelector('.hi'); if (d) rrChoose(d.dataset.id); } };
-$('rrSugg').onclick = e => { const d = e.target.closest('[data-id]'); if (d) rrChoose(d.dataset.id); };
-$('rrRoster').onclick = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-id]'); if (tr) rrChoose(tr.dataset.id); };
-$('rrYes').onclick = () => { const n = $('rrSearch').value.trim(); if (!n) return flash('Type the name first.', 'warn'); rrJudge(n, '', true, ''); };
-$('rrNo').onclick = () => { const n = $('rrSearch').value.trim(); if (!n) return flash('Type the name first.', 'warn'); rrJudge(n, '', false, ''); };
-function renderRR() {
-  $('rrY0').value = G.rr.y0; $('rrY1').value = G.rr.y1;
-  if (!$('rrFTeam').options.length) $('rrFTeam').innerHTML = TEAMS.map(t => `<option value="${t.id}">${t.city} ${t.nick}</option>`).join('');
-  const s = G.rr.spin;
-  $('rrNow').innerHTML = s ? `${s.year} ${esc(eraName(s.team, s.year))}` : '<span class="mut">No spin yet</span>';
-  const a = G.rr.active, sc = a && G.rr.scores[a];
-  $('rrClock').innerHTML = a ? `<img src="${T32.logo(a)}"><div><div class="t">${esc(TEAM[a].city + ' ' + nick(a))}</div><div class="s">${sc ? sc.r + ' right, ' + sc.w + ' wrong' : 'no answers yet'}</div></div>` : '<div class="t">Click a team</div>';
-  if (s) {
-    const R = roster(s.team, s.year);
-    $('rrRosterSrc').textContent = `(${R.length} QB/RB/WR/TE with stats - jomboytrivia dataset)`;
-    $('rrRoster').innerHTML = `<table class="tbl"><tr><th>Player</th><th>Pos</th><th>G</th><th>Line</th><th></th></tr>` + R.map(r => `<tr class="clk" data-id="${r.id}"><td>${esc(r.name)}</td><td>${esc(r.pos)}</td><td>${r.g}</td><td class="mut">${esc(r.line)}</td><td><a href="${T32.pfrUrl(r.id)}" target="_blank">PFR</a></td></tr>`).join('') + '</table>';
-  } else $('rrRoster').innerHTML = '';
-  const c = G.rr.cur;
-  $('rrPickInfo').innerHTML = c ? `<b>${esc(TEAM[c.team].nick)}</b>: ${esc(c.name)} - ${c.ok ? '<span class="ok">correct</span>' : '<span class="bad">wrong</span>'}` : '';
-  $('rrScores').innerHTML = `<table class="tbl"><tr><th>Team</th><th>Right</th><th>Wrong</th></tr>` + alive().map(id => [id, G.rr.scores[id] || { r: 0, w: 0 }]).sort((x, y) => y[1].r - x[1].r || x[1].w - y[1].w).map(([id, s]) => `<tr class="clk" data-t="${id}"><td>${tLogo(id)} ${esc(TEAM[id].nick)}</td><td><b>${s.r}</b></td><td>${s.w}</td></tr>`).join('') + '</table>';
+function roOut() {
+  if (!G.rr.team || G.rr.done) return; const t = G.rr.active; if (!t) return;
+  snap(); G.rr.outs.push(t); G.rr.xKey = Date.now();
+  const i = G.rr.order.indexOf(t); G.rr.order.splice(i, 1);
+  if (G.rr.dir === 1) { if (G.rr.pos >= G.rr.order.length) { G.rr.pos = G.rr.order.length - 1; G.rr.dir = -1; } }
+  else { G.rr.pos -= 1; if (G.rr.pos < 0) { G.rr.pos = 0; G.rr.dir = 1; } }
+  roSync(); queuePop(t, 'Eliminated'); log(`${TEAM[t].nick} out`);
+  if (G.rr.order.length <= 2) { G.rr.done = true; G.rr.order.forEach((id, k) => setTimeout(() => queuePop(id, 'Advances', 'safe'), 60 * (k + 1))); }
+  G.rr.air = 'board'; G.air.main = true; $('rrSearch').value = ''; $('rrSugg').innerHTML = '';
+  renderAll(); setTimeout(() => { G.rr.xKey = 0; publish(); }, 1700);
 }
-$('rrScores').onclick = e => { const tr = e.target.closest('[data-t]'); if (tr) setActive(tr.dataset.t); };
+function roSuggest() {
+  const q = norm($('rrSearch').value); if (!q || !G.rr.team) { $('rrSugg').innerHTML = ''; return; }
+  const toks = q.split(' '), R = roRoster();
+  const hits = R.map(([pos, n], i) => ({ pos, n, i })).filter(x => toks.every(t => norm(x.n).includes(t)));
+  $('rrSugg').innerHTML = hits.map((h, k) => `<div data-i="${h.i}" class="${k ? '' : 'hi'}"><span>${esc(h.n)} <span class="mut">${h.pos}</span></span><span class="${G.rr.found[h.i] != null ? 'mut' : 'ok'}">${G.rr.found[h.i] != null ? 'already named' : 'starter'}</span></div>`).join('')
+    + `<div data-free="1"><span>"${esc($('rrSearch').value)}"</span><span class="bad">not a starter - Wrong or "Correct but not a starter"</span></div>`;
+}
+$('rrSearch').oninput = roSuggest;
+$('rrSearch').onkeydown = e => { if (e.key === 'Enter') { const d = $('rrSugg').querySelector('[data-i].hi'); if (d) roHit(+d.dataset.i); } };
+$('rrSugg').onclick = e => { const d = e.target.closest('[data-i]'); if (d) roHit(+d.dataset.i); };
+$('rrRoster').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) roHit(+tr.dataset.i); };
+$('rrNo').onclick = roOut;
+$('rrYes').onclick = () => { const n = $('rrSearch').value.trim(); if (!n) return flash('Type the name first.', 'warn'); const t = G.rr.active; if (!t || G.rr.done) return; snap(); G.rr.extra.push({ name: n, by: t }); roAdvance(); G.rr.air = 'board'; $('rrSearch').value = ''; $('rrSugg').innerHTML = ''; renderAll(); };
+$('rrSkip').onclick = () => { snap(); roAdvance(); renderAll(); };
+$('rrSpin').onclick = () => roStart(pick(RO_TEAMS).key, true);
+$('rrSet').onclick = () => roStart($('rrPick').value, false);
+$('rrShowReels').onclick = () => { G.rr.air = 'reels'; G.air.main = true; renderAll(); };
+$('rrShowBoard').onclick = () => { G.rr.air = 'board'; G.air.main = true; renderAll(); };
+$('rrLock').onclick = () => { const outs = G.rr.outs || []; if (!outs.length) return flash('Nobody is out yet.', 'warn'); if (!confirm(`Mark ${outs.length} team${outs.length === 1 ? '' : 's'} as out?`)) return; snap(); outs.forEach(id => G.teams[id].out = true); renderAll(); };
+function renderRR() {
+  if (!$('rrPick').options.length) $('rrPick').innerHTML = RO_TEAMS.map(t => `<option value="${t.key}">Super Bowl ${t.sb} - ${t.season} ${TEAM[t.t].nick}</option>`).join('');
+  const t = roT();
+  $('rrNow').innerHTML = t ? `Super Bowl ${t.sb}: ${t.season} ${esc(TEAM[t.t].city + ' ' + TEAM[t.t].nick)}` : '<span class="mut">No spin yet</span>';
+  const a = G.rr.active;
+  $('rrClock').innerHTML = G.rr.done ? `<div class="t">Round over: ${G.rr.order.map(id => esc(TEAM[id].nick)).join(' &amp; ')} move on</div>` : a ? `<img src="${T32.logo(a)}"><div><div class="t">${esc(TEAM[a].city + ' ' + nick(a))}</div><div class="s">on the clock - snake order ${G.rr.dir > 0 ? '&rarr;' : '&larr;'}</div></div>` : '<div class="t">Spin to start</div>';
+  const R = roRoster();
+  $('rrRosterSrc').textContent = t ? `(${R.length} starters)` : '';
+  $('rrRoster').innerHTML = t ? '<table class="tbl"><tr><th>Pos</th><th>Player</th><th>Named by</th></tr>' + R.map(([pos, n], i) => `<tr class="clk ${G.rr.found[i] != null ? 'taken' : ''}" data-i="${i}"><td>${esc(pos)}</td><td class="nm">${esc(n)}</td><td>${G.rr.found[i] != null ? tLogo(G.rr.found[i]) + ' ' + esc(TEAM[G.rr.found[i]].nick) : ''}</td></tr>`).join('') + '</table>' : '';
+  const F = G.rr.start || [];
+  const cnt = id => Object.values(G.rr.found || {}).filter(x => x === id).length + (G.rr.extra || []).filter(x => x.by === id).length;
+  $('rrScores').innerHTML = '<table class="tbl">' + F.map(id => `<tr class="${(G.rr.outs || []).includes(id) ? 'taken' : ''} ${id === a ? 'tgt' : ''}"><td>${tLogo(id)} ${esc(TEAM[id].nick)}</td><td>${cnt(id)} named</td><td>${(G.rr.outs || []).includes(id) ? '<span class="st out">out</span>' : '<span class="st in">in</span>'}</td></tr>`).join('') + '</table>';
+  $('rrPickInfo').textContent = G.rr.extra && G.rr.extra.length ? 'Also accepted: ' + G.rr.extra.map(x => `${x.name} (${TEAM[x.by].nick})`).join(', ') : '';
+}
 function rrView(v) {
-  const s = G.rr.spin;
-  v.hdr = { round: 'Roster Roulette', text: s ? `Name a player on the ${s.year} ${eraName(s.team, s.year)}` : 'Spin the wheels' };
-  if (!G.air.main || !s) return;
-  if (G.rr.air === 'pick' && G.rr.cur) {
-    const c = G.rr.cur;
-    v.lt = { key: `rr-${s.id}-${c.team}-${norm(c.name)}`, kind: 'pick', team: c.team, top: topLine(c.team), main: c.name, sub: c.ok ? (c.line || `On the ${s.year} roster`) : `Not on the ${s.year} ${eraName(s.team, s.year)}`, right: { big: c.ok ? 'YES' : 'X', small: c.ok ? 'On the roster' : 'Wrong', tone: c.ok ? 'ok' : 'bad' } };
-    return;
-  }
-  v.reels = { key: 'rr' + s.id, spinning: !!(s.spin && s.strips), items: [{ label: 'TEAM', pick: eraName(s.team, s.year).split(' ').slice(-1)[0], strip: s.strips && s.strips[0] }, { label: 'SEASON', pick: String(s.year), strip: s.strips && s.strips[1] }] };
+  const t = roT();
+  v.hdr = { round: 'Round of 4 / Roster Roulette', text: t ? `Name a starter from the Super Bowl ${t.sb} ${TEAM[t.t].nick}` : 'Spin the wheel' };
+  if (!G.air.main || !t) return;
+  if (G.rr.air === 'reels' && G.rr.spin) { v.reels = { key: 'rr' + G.rr.spin.id, spinning: !!(G.rr.spin.spin && G.rr.spin.strip), items: [{ label: 'SUPER BOWL CHAMP', pick: t.short, strip: G.rr.spin.strip, w: 760 }] }; return; }
+  const R = roRoster(), rows = R.map(([pos, name], i) => ({ pos, name: G.rr.found[i] != null ? name : '', by: G.rr.found[i] || null }));
+  const cnt = id => Object.values(G.rr.found).filter(x => x === id).length + G.rr.extra.filter(x => x.by === id).length;
+  v.roster = { key: 'ro' + G.rr.team, team: t.t, title: `Super Bowl ${t.sb} champion ${TEAM[t.t].nick}`, sub: `${t.season} season - Super Bowl starting lineup`,
+    off: rows.filter(r => OFFP.has(r.pos)), def: rows.filter(r => !OFFP.has(r.pos)), found: `${Object.keys(G.rr.found).length}/${R.length}`, extra: G.rr.extra.map(e => e.name),
+    strip: G.rr.start.map(id => ({ id, r: cnt(id), out: G.rr.outs.includes(id), act: id === G.rr.active && !G.rr.done })), x: G.rr.xKey ? 1 : 0, xKey: G.rr.xKey };
 }
 
 // ================= FOOTBALL RECALL =================
@@ -1217,13 +1316,13 @@ $('wipe').onclick = () => { if (!confirm('Start over? This clears every round (y
 // ================= lineup (left) =================
 const activeKey = () => ({ pp: 'pp', qb: 'qb', dr: 'dr', tt: 'tt', rr: 'rr' })[G.tab];
 function activeTeam() { const k = activeKey(); return k ? G[k].active : null; }
-function setActive(id) { const k = activeKey(); if (!k) return; G[k].active = id; if (k === 'pp') G.pp.onclock = false; renderAll(); }
+function setActive(id) { const k = activeKey(); if (!k) return; if (k === 'rr') { const i = G.rr.order.indexOf(id); if (i < 0) return; G.rr.pos = i; roSync(); return renderAll(); } G[k].active = id; if (k === 'pp') G.pp.onclock = false; renderAll(); }
 function leftBadge(id) {
   if (G.tab === 'pp' && G.pp.list) { const s = ppStatus()[id], p = G.pp.picks[id]; if (!p) return '<span class="st wait">-</span>'; return `<span class="st ${s.tone === 'wait' ? 'wait' : s.tone}">${p.rev ? (p.bust ? 'X' : '#' + p.dr) : '?'}</span>`; }
   if (G.tab === 'qb') { const p = G.qb.picks[id], s = qbStatus()[id]; if (!s) return G.teams[id].out ? '<span class="st out">out</span>' : ''; if (!p) return '<span class="st wait">-</span>'; return `<span class="st ${s.tone}">${p.rev ? p.td : '?'}</span>`; }
   if (G.tab === 'dr') return `<span class="st in">${drTotal(id)}</span>`;
   if (G.tab === 'tt') return `<span class="st in">${G.tt.totals[id] || 0}</span>`;
-  if (G.tab === 'rr') { const s = G.rr.scores[id]; return `<span class="st in">${s ? s.r : 0}</span>`; }
+  if (G.tab === 'rr') { if ((G.rr.outs || []).includes(id)) return '<span class="st out">out</span>'; if (!(G.rr.start || []).includes(id)) return ''; return `<span class="st in">${Object.values(G.rr.found || {}).filter(x => x === id).length}</span>`; }
   return G.teams[id].out ? '<span class="st out">out</span>' : '';
 }
 function renderLeft() {
@@ -1247,7 +1346,7 @@ function scoreTicker() {
   const ids = alive();
   if (G.tab === 'dr') return { title: 'Draft', items: ids.slice().sort((a, b) => drTotal(b) - drTotal(a)).map(id => ({ team: id, txt: String(drTotal(id)) })) };
   if (G.tab === 'tt') return { title: 'Off (low wins)', items: ids.slice().sort((a, b) => (G.tt.totals[a] || 0) - (G.tt.totals[b] || 0)).map(id => ({ team: id, txt: String(G.tt.totals[id] || 0) })) };
-  if (G.tab === 'rr') return { title: 'Roster Roulette', items: ids.slice().sort((a, b) => ((G.rr.scores[b] || {}).r || 0) - ((G.rr.scores[a] || {}).r || 0)).map(id => ({ team: id, txt: String((G.rr.scores[id] || {}).r || 0) })) };
+  if (G.tab === 'rr') return { title: 'Roster Roulette', items: (G.rr.start || []).map(id => ({ team: id, tone: (G.rr.outs || []).includes(id) ? 'out' : '', txt: (G.rr.outs || []).includes(id) ? 'OUT' : 'IN' })) };
   if (G.tab === 'fd' && G.fd.mode === 'all') return { title: 'Family Feud', items: G.fd.field.map(id => ({ team: id, tone: (G.fd.tally[id] || {}).out ? 'out' : '', txt: String((G.fd.tally[id] || {}).r || 0) })) };
   if (G.tab === 'fd') return { title: 'Family Feud', items: [G.fd.a, G.fd.b].filter(Boolean).map((id, i) => ({ team: id, txt: String(i ? G.fd.sb : G.fd.sa) })) };
   return null;
@@ -1336,11 +1435,15 @@ function renderAll() {
   ({ pp: renderPP, qb: renderQB, dr: renderDR, tt: renderTT, fd: renderFD, rr: renderRR, rc: renderRC, setup: renderSetup })[G.tab]?.();
   save(); publish();
 }
+const SQ = window.T32_SHOW.q || {};
+$('qbQ').textContent = SQ.qb || 'Answer keys locked'; $('rrQ').textContent = SQ.rr || 'Answer keys locked'; $('ttQ').textContent = SQ.tt || 'Answer keys locked';
+if (SQ.pp) $('ppShowList').textContent = `Load: ${SQ.pp} (Top 100)`; if (SQ.fdLabel) $('fdPreset8').textContent = 'Load: ' + SQ.fdLabel;
+$('fdSrcNote').innerHTML = window.T32_SHOW.locked ? '<span class="warn">Answer keys are locked. Reload the page and enter the password.</span>' : 'Ranks checked against NFL.com\'s Top 100 Players of 2026.';
 renderAll();
 if (G.tab === 'dr') setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 50);
 document.querySelector('[data-tab="dr"]').addEventListener('click', () => { if (!BEST) setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 30); });
 window.__t32 = { get G() { return G; }, buildView, ppStatus, drBestBoard };
-})();
+});
 </script>
 </body>
 </html>

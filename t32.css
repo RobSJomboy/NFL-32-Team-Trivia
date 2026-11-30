@@ -106,6 +106,25 @@ html.no-anim .t32-stage *, html.no-anim .t32-stage *::before { animation:none !i
 .fd-tt i { font:normal 800 26px/1 var(--fd); color:#ff4b52; -webkit-text-stroke:1px #fff; margin-left:auto; letter-spacing:2px; }
 .fd-tt.act { outline:4px solid #fff; outline-offset:-4px; }
 .fd-tt.dead { filter:grayscale(1) brightness(.55); }
+/* feud: wrong-answer note under the X */
+.fd-x { flex-direction:column; }
+.fd-xs { display:flex; gap:24px; }
+.fd-miss { margin-top:6px; background:var(--red); color:#fff; font:800 40px/1 var(--fd); padding:10px 22px; text-transform:uppercase; }
+/* roster roulette board */
+.feud.roster { width:1180px; }
+.ro-top { display:flex; align-items:center; gap:18px; }
+.ro-top > img { width:84px; height:84px; object-fit:contain; background:var(--paper); padding:6px; box-sizing:border-box; }
+.ro-top > div:nth-child(2) { flex:1; min-width:0; }
+.ro-t { font:800 44px/1 var(--fd); text-transform:uppercase; white-space:nowrap; width:fit-content; }
+.ro-s { font:400 20px/1.2 var(--fl); color:var(--sky); letter-spacing:.05em; text-transform:uppercase; margin-top:4px; }
+.ro-cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.ro-h { font:400 18px/1 var(--fl); color:var(--sky); letter-spacing:.08em; margin:0 0 5px 2px; }
+.ro-row { display:flex; align-items:center; height:35px; margin-bottom:4px; background-color:var(--navy); border:2px solid #2b6aa8; box-sizing:border-box; }
+.ro-p { width:58px; align-self:stretch; display:grid; place-items:center; background:var(--navy2); color:var(--sky); font:700 19px/1 var(--fd); }
+.ro-n { flex:1; padding-left:12px; font:800 26px/1 var(--fd); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ro-row img { width:30px; height:30px; object-fit:contain; background:var(--paper); padding:2px; box-sizing:border-box; margin-right:3px; }
+.ro-row.on { background:var(--paper); color:var(--ink); border-color:var(--paper); animation:t32flip .4s both; }
+.ro-extra { font:700 22px/1.2 var(--fd); color:#c9dbef; text-transform:uppercase; }
 @keyframes t32xfade { 0%,80% { opacity:1; } 100% { opacity:0; } }
 
 /* ---- recall ---- */

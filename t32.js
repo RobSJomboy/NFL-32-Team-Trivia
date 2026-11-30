@@ -242,9 +242,10 @@ window.T32 = (() => {
     }
     // --- triple threat reels ---
     function reelsHTML(v) {
-      return `<div class="reels">${v.items.map((it, i) => `<div class="reel"><div class="reel-tab">${esc(it.label)}</div><div class="reel-win"><div class="reel-strip" data-i="${i}">${
+      const sc = t => t ? `<div class="chip ${t.act ? 'act' : ''}" style="--c1:${t.c1};--c2:${t.c2}"><img src="${LG(t.id)}" alt=""><span>${esc(t.label)}</span><b>${esc(t.score)}</b></div>` : '';
+      return `<div class="reels">${v.score ? sc(v.score[0]) : ''}${v.items.map((it, i) => `<div class="reel" ${it.w ? `style="width:${it.w}px"` : ''}><div class="reel-tab">${esc(it.label)}</div><div class="reel-win"><div class="reel-strip" data-i="${i}">${
         (v.spinning ? it.strip : [it.pick]).map(x => `<div class="reel-cell">${esc(x)}</div>`).join('')}</div></div></div>`).join('')}
-        ${v.target ? `<div class="reel-note">${esc(v.target)}</div>` : ''}</div>`;
+        ${v.target ? `<div class="reel-note">${esc(v.target)}</div>` : ''}${v.score ? sc(v.score[1]) : ''}</div>`;
     }
     function animateReels(el, fresh) {
       if (!fresh) return;
@@ -270,7 +271,15 @@ window.T32 = (() => {
       return `<div class="feud">${top}
         ${v.q ? `<div class="fd-q" data-fit="1160">${esc(v.q)}</div>` : ''}
         <div class="fd-grid" style="grid-template-rows:repeat(${rows},78px)">${slots}</div>${strip}
-        ${v.x ? `<div class="fd-x" data-x="${v.xKey}">${'<i>X</i>'.repeat(v.x)}</div>` : ''}</div>`;
+        ${v.x ? `<div class="fd-x" data-x="${v.xKey}"><div class="fd-xs">${'<i>X</i>'.repeat(v.x)}</div>${v.miss ? `<div class="fd-miss">${esc(v.miss)}</div>` : ''}</div>` : ''}</div>`;
+    }
+    // --- roster roulette board: the champion's Super Bowl starters, offense | defense ---
+    function rosterHTML(v) {
+      const col = (h, L) => `<div class="ro-col"><div class="ro-h">${h}</div>${L.map(r => `<div class="ro-row ${r.name ? 'on' : ''}"><span class="ro-p">${esc(r.pos)}</span><span class="ro-n">${esc(r.name || '')}</span>${r.by ? `<img src="${LG(r.by)}" alt="">` : ''}</div>`).join('')}</div>`;
+      const strip = `<div class="fd-strip" style="grid-template-columns:repeat(${v.strip.length},1fr)">${v.strip.map(t => `<div class="fd-tt ${t.act ? 'act' : ''} ${t.out ? 'dead' : ''}" style="--c1:${TEAM[t.id] ? TEAM[t.id].c1 : NAVY}"><img src="${LG(t.id)}" alt=""><b>${t.r}</b><i>${t.out ? 'OUT' : ''}</i></div>`).join('')}</div>`;
+      return `<div class="feud roster"><div class="ro-top"><img src="${LG(v.team)}" alt=""><div><div class="ro-t" data-fit="900">${esc(v.title)}</div><div class="ro-s">${esc(v.sub)}</div></div><div class="fd-bank"><span>NAMED</span><b>${esc(v.found)}</b></div></div>
+        <div class="ro-cols">${col('OFFENSE', v.off)}${col('DEFENSE', v.def)}</div>${v.extra && v.extra.length ? `<div class="ro-extra">ALSO NAMED: ${esc(v.extra.join(' / '))}</div>` : ''}${strip}
+        ${v.x ? `<div class="fd-x" data-x="${v.xKey}"><div class="fd-xs"><i>X</i></div></div>` : ''}</div>`;
     }
     // --- football recall ---
     function recallHTML(v) {
@@ -329,11 +338,12 @@ window.T32 = (() => {
       swap('pop', P ? P.key : null, P ? `<div class="pop tone-${P.tone || 'out'}" style="--c1:${TEAM[P.team] ? TEAM[P.team].c1 : NAVY}"><img src="${LG(P.team)}" alt=""><span class="pop-team">${esc(P.name)}</span><span class="pop-word">${esc(P.word)}</span></div>` : '');
       const Hd = view.hdr;
       swap('hdr', Hd ? Hd.key || Hd.text : null, Hd ? `<div class="hdr"><img src="${LG('')}" alt=""><span class="hdr-r">${esc(Hd.round || '')}</span><span class="hdr-t">${esc(Hd.text)}</span></div>` : '');
-      const M = view.lt ? ['lt', view.lt] : view.reels ? ['reels', view.reels] : view.feud ? ['feud', view.feud] : view.recall ? ['recall', view.recall] : view.board ? ['board', view.board] : null;
+      const M = view.lt ? ['lt', view.lt] : view.reels ? ['reels', view.reels] : view.feud ? ['feud', view.feud] : view.roster ? ['roster', view.roster] : view.recall ? ['recall', view.recall] : view.board ? ['board', view.board] : null;
       if (!M) swap('main', null);
       else if (M[0] === 'lt') swap('main', 'lt:' + M[1].key, ltHTML(M[1]));
       else if (M[0] === 'reels') swap('main', 'reels:' + M[1].key, reelsHTML(M[1]), animateReels);
       else if (M[0] === 'feud') swap('main', 'feud:' + M[1].key, feudHTML(M[1]));
+      else if (M[0] === 'roster') swap('main', 'roster:' + M[1].key, rosterHTML(M[1]));
       else if (M[0] === 'recall') swap('main', 'recall:' + M[1].key, recallHTML(M[1]));
       else swap('main', 'board:' + M[1].key, boardHTML(M[1]));
       const T = view.ticker;
