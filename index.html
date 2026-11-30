@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Graduate&display=block" rel="stylesheet">
-<link rel="stylesheet" href="t32.css?v=1">
+<link rel="stylesheet" href="t32.css?v=202611301455">
 <style>
   :root { --navy:#0b3f78; --navy2:#082d57; --sky:#19b2ec; --bg:#e9ebee; --card:#fff; --line:#cfd5dc; --ink:#14202c; --mut:#66727f; --ok:#1d8a4a; --bad:#c8242c; --warn:#b7791f; }
   * { box-sizing:border-box; }
@@ -274,20 +274,30 @@
     <div class="pane" data-pane="fd">
       <div class="grid2">
         <div>
+          <div class="card"><h3>Round of 8</h3>
+            <div class="row"><button class="pri" id="fdPreset8">Load: 8 defensive players in the NFL Top 100's top 25</button></div>
+            <div class="mut" style="margin-top:4px">Ranks checked against NFL.com's Top 100 Players of 2026 (<a href="https://www.nfl.com/news/top-100-players-of-2026-nos-10-1" target="_blank">10-1</a>, <a href="https://www.nfl.com/news/top-100-players-of-2026-nos-20-11" target="_blank">20-11</a>, <a href="https://www.nfl.com/news/top-100-players-of-2026-nos-30-21" target="_blank">30-21</a>): no other defender is in the top 25.</div></div>
           <div class="card"><h3>Questions from the sheet</h3>
             <div class="row"><select id="fdSheetQ" style="flex:1;min-width:0"></select><button class="pri" id="fdSheetLoad">Load</button><button id="fdSheetRefresh" title="Pull the latest from Google Sheets">Refresh</button></div>
             <div class="mut" id="fdSheetSrc" style="margin-top:4px"></div></div>
           <div class="card"><h3>Survey</h3>
             <input id="fdQ" placeholder="Question" style="width:100%;margin-bottom:6px">
             <textarea id="fdA" rows="8" style="width:100%" placeholder="One answer per line, then the points:  Chiefs 30  (or Chiefs | 30)"></textarea>
-            <div class="row" style="margin-top:6px"><button class="pri" id="fdLoad">Load board</button><span class="mut">Up to 8 answers, sorted by points.</span></div></div>
+            <div class="row" style="margin-top:6px"><label>Numbers are <select id="fdKind"><option value="pts">Points (survey)</option><option value="rank">Rank (#1 at top)</option></select></label>
+              <label>Play <select id="fdMode"><option value="duel">Two teams (classic)</option><option value="all">Everyone left, taking turns</option></select></label></div>
+            <div class="row" style="margin-top:6px"><button class="pri" id="fdLoad">Load board</button><span class="mut">Up to 8 answers.</span></div></div>
           <div class="card"><h3>Teams</h3><div class="row">Left <select id="fdTA"></select> Right <select id="fdTB"></select></div></div>
         </div>
         <div>
-          <div class="card"><h3>Board</h3><div class="big-q" id="fdQShow"></div><div id="fdBoard" style="margin-top:6px"></div>
-            <div class="row" style="margin-top:8px"><button class="no" id="fdStrike">Strike <span class="kbd">X</span></button><button id="fdClearX">Clear strikes</button><button id="fdTurn">Switch control</button></div>
-            <div class="row" style="margin-top:8px"><button class="go" id="fdAwA">Bank to left</button><button class="go" id="fdAwB">Bank to right</button><button id="fdShow">Show board</button></div>
-            <div class="row" style="margin-top:8px">Scores: <span id="fdScores"></span> <button id="fdScoreReset">Reset scores</button></div></div>
+          <div class="card"><h3>Board</h3><div class="big-q" id="fdQShow"></div>
+            <div class="onclock" id="fdClock" style="margin-top:6px"></div>
+            <div id="fdBoard" style="margin-top:6px"></div>
+            <div class="row" style="margin-top:8px"><button class="no" id="fdStrike">Wrong / strike <span class="kbd">X</span></button><span class="fd-all"><button id="fdSkip">Skip turn</button></span><span class="fd-duel"><button id="fdClearX">Clear strikes</button><button id="fdTurn">Switch control</button></span><button id="fdShow">Show board</button></div>
+            <div class="row fd-duel" style="margin-top:8px"><button class="go" id="fdAwA">Bank to left</button><button class="go" id="fdAwB">Bank to right</button></div>
+            <div class="row fd-duel" style="margin-top:8px">Scores: <span id="fdScores"></span> <button id="fdScoreReset">Reset scores</button></div>
+            <div class="fd-all" style="margin-top:8px"><div class="row"><label>Out after <input id="fdOutAt" type="number" min="0" max="9" style="width:55px"> strikes</label><span class="mut">0 = nobody goes out on strikes</span></div>
+              <div id="fdTally" style="margin-top:6px"></div>
+              <div class="row" style="margin-top:6px"><button id="fdLockRound" class="no">Lock round: mark struck-out teams out</button></div></div></div>
         </div>
       </div>
     </div>
@@ -363,7 +373,7 @@
 <script src="patches.js"></script>
 <script src="recall.js"></script>
 <script src="feud.js"></script>
-<script src="t32.js?v=1"></script>
+<script src="t32.js?v=202611301455"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -414,7 +424,7 @@ const fresh = () => ({
   pp: { list: null, picks: {}, keep: 16, active: null, cur: null, autoElim: true, popSec: 4, onclock: false, elimShown: [] },
   dr: { slots: JSON.parse(JSON.stringify(DR_DEFAULT)), slot: 0, active: null, picks: {}, unique: true, air: 'stat', cur: null },
   tt: { stats: ['pass_yds','pass_td','pass_int','rush_yds','rush_td','receptions','rec_yds','rec_td'], y0: 2000, y1: 2025, n0: 1, n1: 30, pen: 30, spin: null, active: null, cur: null, totals: {}, picks: [], air: 'reels' },
-  fd: { q: '', raw: '', answers: [], a: null, b: null, sa: 0, sb: 0, bank: 0, x: 0, xKey: 0, turn: 0, on: false },
+  fd: { kind: 'pts', mode: 'duel', field: [], ti: 0, tally: {}, outAt: 0, src: '', q: '', raw: '', answers: [], a: null, b: null, sa: 0, sb: 0, bank: 0, x: 0, xKey: 0, turn: 0, on: false },
   rr: { y0: 1990, y1: 2025, spin: null, active: null, cur: null, scores: {}, air: 'reels' },
   rc: { list: 'mvp', start: null, a: null, b: null, turn: 0, year: null, chain: [], over: null, prompt: null, on: false },
   air: { main: true },
@@ -423,6 +433,7 @@ let G;
 try { G = Object.assign(fresh(), JSON.parse(localStorage.getItem(LSK) || 'null') || {}); } catch { G = fresh(); }
 if (!G.lays) G.lays = {};
 if (!G.qb) G.qb = { field: null, cut: 8, picks: {}, active: null, cur: null, elimShown: [] };
+G.fd = Object.assign({ kind: 'pts', mode: 'duel', field: [], ti: 0, tally: {}, outAt: 0 }, G.fd);
 if (G.lay) { G.lays.pp = { mode: 'bl', x: G.lay.x || 0, y: -(G.lay.b || 0), s: G.lay.s || 100 }; delete G.lay; }
 for (const t of TEAMS) if (!G.teams[t.id]) G.teams[t.id] = { rep: '', label: '', out: false };
 const undoStack = [];
@@ -996,14 +1007,43 @@ $('fdSheetLoad').onclick = () => {
   $('fdLoad').click(); G.fd.used = [...new Set([...(G.fd.used || []), q.q])]; save(); renderFeudSheet();
 };
 loadFeudSheet();
+const FD_PRESET8 = { q: "Who are the eight defensive players in the top 25 of this year's NFL 100?", kind: 'rank', mode: 'all',
+  raw: 'Myles Garrett | 1\nMicah Parsons | 8\nPatrick Surtain II | 10\nWill Anderson Jr. | 12\nBrian Burns | 14\nDanielle Hunter | 23\nMaxx Crosby | 24\nDerek Stingley Jr. | 25' };
+$('fdPreset8').onclick = () => { $('fdQ').value = FD_PRESET8.q; $('fdA').value = FD_PRESET8.raw; G.fd.kind = FD_PRESET8.kind; G.fd.mode = FD_PRESET8.mode; $('fdLoad').click(); };
+$('fdKind').onchange = e => { G.fd.kind = e.target.value; save(); };
+$('fdMode').onchange = e => { G.fd.mode = e.target.value; renderAll(); };
+$('fdOutAt').onchange = e => { G.fd.outAt = Math.max(0, +e.target.value || 0); save(); };
+const fdActive = () => G.fd.field[G.fd.ti] || null;
+function fdAdvance() { const F = G.fd.field; for (let k = 1; k <= F.length; k++) { const i = (G.fd.ti + k) % F.length; if (!(G.fd.tally[F[i]] || {}).out) { G.fd.ti = i; return; } } }
+$('fdSkip').onclick = () => { snap(); fdAdvance(); renderAll(); };
+$('fdLockRound').onclick = () => { const outs = G.fd.field.filter(id => (G.fd.tally[id] || {}).out); if (!outs.length) return flash('Nobody has struck out.', 'warn'); if (!confirm(`Mark ${outs.length} team${outs.length === 1 ? '' : 's'} as out?`)) return; snap(); outs.forEach(id => G.teams[id].out = true); renderAll(); };
 $('fdLoad').onclick = () => {
-  const ans = fdParse($('fdA').value);
+  let ans = fdParse($('fdA').value);
   if (!ans.length) return flash('Type the answers first: answer | points', 'warn');
-  snap(); G.fd.q = $('fdQ').value.trim(); G.fd.raw = $('fdA').value; G.fd.answers = ans; if (!G.fd.a) G.fd.a = alive()[0] || null; if (!G.fd.b) G.fd.b = alive().find(id => id !== G.fd.a) || null; G.fd.bank = 0; G.fd.x = 0; G.fd.on = true; G.air.main = true; renderAll();
+  if (G.fd.kind === 'rank') ans = ans.sort((a, b) => a.p - b.p);
+  snap(); G.fd.q = $('fdQ').value.trim(); G.fd.raw = $('fdA').value; G.fd.answers = ans;
+  if (G.fd.mode === 'all') { G.fd.field = alive(); G.fd.ti = 0; G.fd.tally = {}; } if (!G.fd.a) G.fd.a = alive()[0] || null; if (!G.fd.b) G.fd.b = alive().find(id => id !== G.fd.a) || null; G.fd.bank = 0; G.fd.x = 0; G.fd.on = true; G.air.main = true; renderAll();
 };
 ['fdTA', 'fdTB'].forEach(k => $(k).onchange = e => { G.fd[k === 'fdTA' ? 'a' : 'b'] = e.target.value || null; renderAll(); });
-$('fdBoard').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; snap(); const a = G.fd.answers[+b.dataset.i]; a.shown = !a.shown; G.fd.bank += a.shown ? a.p : -a.p; G.fd.on = true; G.air.main = true; renderAll(); };
-function fdStrike() { snap(); G.fd.x = Math.min(3, G.fd.x + 1); G.fd.xKey = Date.now(); renderAll(); setTimeout(() => { G.fd.xKey = 0; publish(); }, 1700); }
+$('fdBoard').onclick = e => {
+  const b = e.target.closest('[data-i]'); if (!b) return; snap(); const a = G.fd.answers[+b.dataset.i]; a.shown = !a.shown;
+  if (G.fd.mode === 'all') {
+    if (a.shown) { const t = fdActive(); if (t) { a.by = t; const T = G.fd.tally[t] = G.fd.tally[t] || { r: 0, x: 0 }; T.r++; log(`Feud: ${TEAM[t].nick} - ${a.a}`); fdAdvance(); } }
+    else if (a.by) { G.fd.tally[a.by].r--; a.by = null; }
+    if (G.fd.answers.every(x => x.shown)) flash('Board cleared!');
+  } else if (G.fd.kind !== 'rank') G.fd.bank += a.shown ? a.p : -a.p;
+  G.fd.on = true; G.air.main = true; renderAll();
+};
+function fdStrike() {
+  snap();
+  if (G.fd.mode === 'all') {
+    const t = fdActive(); if (!t) return;
+    const T = G.fd.tally[t] = G.fd.tally[t] || { r: 0, x: 0 }; T.x++; G.fd.x = Math.min(3, T.x); log(`Feud: strike ${T.x} - ${TEAM[t].nick}`);
+    if (G.fd.outAt && T.x >= G.fd.outAt && !T.out) { T.out = true; queuePop(t, 'Eliminated'); }
+    fdAdvance();
+  } else G.fd.x = Math.min(3, G.fd.x + 1);
+  G.fd.xKey = Date.now(); renderAll(); setTimeout(() => { G.fd.xKey = 0; publish(); }, 1700);
+}
 $('fdStrike').onclick = fdStrike;
 $('fdClearX').onclick = () => { G.fd.x = 0; G.fd.xKey = 0; renderAll(); };
 $('fdTurn').onclick = () => { G.fd.turn = 1 - G.fd.turn; renderAll(); };
@@ -1015,14 +1055,27 @@ $('fdScoreReset').onclick = () => { snap(); G.fd.sa = G.fd.sb = 0; renderAll(); 
 function renderFD() {
   $('fdTA').innerHTML = teamOpts(G.fd.a); $('fdTB').innerHTML = teamOpts(G.fd.b);
   if (document.activeElement !== $('fdQ')) $('fdQ').value = G.fd.q; if (document.activeElement !== $('fdA')) $('fdA').value = G.fd.raw;
-  $('fdQShow').textContent = G.fd.q;
-  $('fdBoard').innerHTML = G.fd.answers.map((a, i) => `<button data-i="${i}" class="${a.shown ? 'on' : ''}" style="display:flex;justify-content:space-between;width:100%;margin-bottom:3px"><span>${i + 1}. ${esc(a.a)}</span><b>${a.p}</b></button>`).join('') + `<div>Bank <b>${G.fd.bank}</b> &nbsp; Strikes <b class="bad">${'X'.repeat(G.fd.x) || '-'}</b> &nbsp; Control: <b>${G.fd[G.fd.turn ? 'b' : 'a'] ? esc(TEAM[G.fd[G.fd.turn ? 'b' : 'a']].nick) : '-'}</b></div>`;
+  $('fdQShow').textContent = G.fd.q; $('fdKind').value = G.fd.kind; $('fdMode').value = G.fd.mode; $('fdOutAt').value = G.fd.outAt || 0;
+  const all = G.fd.mode === 'all';
+  document.querySelectorAll('.fd-all').forEach(e => e.style.display = all ? '' : 'none'); document.querySelectorAll('.fd-duel').forEach(e => e.style.display = all ? 'none' : '');
+  const t = all && fdActive();
+  $('fdClock').style.display = all ? '' : 'none';
+  $('fdClock').innerHTML = t ? `<img src="${T32.logo(t)}"><div><div class="t">${esc(TEAM[t].city + ' ' + nick(t))}</div><div class="s">on the clock - click the answer they give, or Wrong</div></div>` : '<div class="t">Load the board</div>';
+  if (all) $('fdTally').innerHTML = '<table class="tbl"><tr><th>Team</th><th>Found</th><th>Strikes</th></tr>' + G.fd.field.map(id => { const T = G.fd.tally[id] || { r: 0, x: 0 }; return `<tr class="${T.out ? 'taken' : ''} ${id === t ? 'tgt' : ''}"><td>${tLogo(id)} ${esc(TEAM[id].nick)}</td><td><b>${T.r}</b></td><td class="bad">${'X'.repeat(T.x)}${T.out ? ' out' : ''}</td></tr>`; }).join('') + '</table>';
+  $('fdBoard').innerHTML = G.fd.answers.map((a, i) => `<button data-i="${i}" class="${a.shown ? 'on' : ''}" style="display:flex;justify-content:space-between;width:100%;margin-bottom:3px"><span>${i + 1}. ${esc(a.a)}${a.by ? ' <span class="mut">(' + esc(TEAM[a.by].nick) + ')</span>' : ''}</span><b>${G.fd.kind === 'rank' ? '#' + a.p : a.p}</b></button>`).join('') + (all ? '' : `<div>Bank <b>${G.fd.bank}</b> &nbsp; Strikes <b class="bad">${'X'.repeat(G.fd.x) || '-'}</b> &nbsp; Control: <b>${G.fd[G.fd.turn ? 'b' : 'a'] ? esc(TEAM[G.fd[G.fd.turn ? 'b' : 'a']].nick) : '-'}</b></div>`);
   $('fdScores').innerHTML = `${G.fd.a ? esc(TEAM[G.fd.a].nick) : 'Left'} <b>${G.fd.sa}</b> &nbsp; ${G.fd.b ? esc(TEAM[G.fd.b].nick) : 'Right'} <b>${G.fd.sb}</b>`;
 }
 function fdView(v) {
   if (!G.air.main || !G.fd.on || !G.fd.answers.length) { v.hdr = { round: 'Family Feud', text: G.fd.q || 'Survey says' }; return; }
   const chip = (id, sc) => id ? { id, nick: nick(id), label: nick(id), c1: TEAM[id].c1, c2: TEAM[id].c2, score: sc } : { id: '', label: '', c1: T32.NAVY, c2: T32.SKY, score: sc };
-  v.feud = { key: 'fd-' + norm(G.fd.q), q: G.fd.q, answers: G.fd.answers.map(a => ({ a: a.a, p: a.p, shown: a.shown })), bank: G.fd.bank, a: chip(G.fd.a, G.fd.sa), b: chip(G.fd.b, G.fd.sb), turn: G.fd.turn, x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey };
+  if (G.fd.mode === 'all') {
+    const t = fdActive();
+    v.feud = { key: 'fd-' + norm(G.fd.q), mode: 'all', q: G.fd.q, answers: G.fd.answers.map(a => ({ a: a.a, p: a.p, pd: G.fd.kind === 'rank' ? '#' + a.p : a.p, shown: a.shown })),
+      on: t ? chip(t, (G.fd.tally[t] || {}).r || 0) : null, found: `${G.fd.answers.filter(a => a.shown).length}/${G.fd.answers.length}`,
+      tally: G.fd.field.map(id => ({ id, r: (G.fd.tally[id] || {}).r || 0, x: (G.fd.tally[id] || {}).x || 0, out: !!(G.fd.tally[id] || {}).out, act: id === t })), x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey };
+    return;
+  }
+  v.feud = { key: 'fd-' + norm(G.fd.q), q: G.fd.q, answers: G.fd.answers.map(a => ({ a: a.a, p: a.p, pd: G.fd.kind === 'rank' ? '#' + a.p : a.p, shown: a.shown })), bank: G.fd.bank, a: chip(G.fd.a, G.fd.sa), b: chip(G.fd.b, G.fd.sb), turn: G.fd.turn, x: G.fd.xKey ? G.fd.x : 0, xKey: G.fd.xKey };
 }
 
 // ================= ROSTER ROULETTE =================
@@ -1195,6 +1248,7 @@ function scoreTicker() {
   if (G.tab === 'dr') return { title: 'Draft', items: ids.slice().sort((a, b) => drTotal(b) - drTotal(a)).map(id => ({ team: id, txt: String(drTotal(id)) })) };
   if (G.tab === 'tt') return { title: 'Off (low wins)', items: ids.slice().sort((a, b) => (G.tt.totals[a] || 0) - (G.tt.totals[b] || 0)).map(id => ({ team: id, txt: String(G.tt.totals[id] || 0) })) };
   if (G.tab === 'rr') return { title: 'Roster Roulette', items: ids.slice().sort((a, b) => ((G.rr.scores[b] || {}).r || 0) - ((G.rr.scores[a] || {}).r || 0)).map(id => ({ team: id, txt: String((G.rr.scores[id] || {}).r || 0) })) };
+  if (G.tab === 'fd' && G.fd.mode === 'all') return { title: 'Family Feud', items: G.fd.field.map(id => ({ team: id, tone: (G.fd.tally[id] || {}).out ? 'out' : '', txt: String((G.fd.tally[id] || {}).r || 0) })) };
   if (G.tab === 'fd') return { title: 'Family Feud', items: [G.fd.a, G.fd.b].filter(Boolean).map((id, i) => ({ team: id, txt: String(i ? G.fd.sb : G.fd.sa) })) };
   return null;
 }

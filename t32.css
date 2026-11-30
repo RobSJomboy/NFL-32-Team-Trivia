@@ -98,6 +98,14 @@ html.no-anim .t32-stage *, html.no-anim .t32-stage *::before { animation:none !i
 .fd-p { align-self:stretch; width:96px; display:grid; place-items:center; background:var(--navy); color:#fff; font:800 46px/1 var(--fd); }
 .fd-x { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:24px; pointer-events:none; animation:t32xfade 1.6s 1 both; }
 .fd-x i { font:normal 800 260px/1 var(--fd); color:var(--red); -webkit-text-stroke:8px #fff; text-shadow:0 8px 20px rgba(0,0,0,.5); animation:t32stamp .35s both; }
+/* round-of-8 tally strip under the board */
+.fd-strip { display:grid; gap:8px; margin-top:2px; }
+.fd-tt { display:flex; align-items:center; gap:8px; height:58px; background:var(--c1); padding:0 10px 0 5px; border-bottom:4px solid rgba(0,0,0,.35); }
+.fd-tt img { width:46px; height:46px; object-fit:contain; background:var(--paper); padding:4px; box-sizing:border-box; }
+.fd-tt b { font:800 36px/1 var(--fd); text-shadow:0 2px 0 rgba(0,0,0,.35); }
+.fd-tt i { font:normal 800 26px/1 var(--fd); color:#ff4b52; -webkit-text-stroke:1px #fff; margin-left:auto; letter-spacing:2px; }
+.fd-tt.act { outline:4px solid #fff; outline-offset:-4px; }
+.fd-tt.dead { filter:grayscale(1) brightness(.55); }
 @keyframes t32xfade { 0%,80% { opacity:1; } 100% { opacity:0; } }
 
 /* ---- recall ---- */

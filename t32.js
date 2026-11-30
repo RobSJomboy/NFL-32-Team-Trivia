@@ -260,12 +260,16 @@ window.T32 = (() => {
     function feudHTML(v) {
       const n = v.answers.length, rows = Math.max(1, Math.ceil(n / 2));
       const slots = v.answers.map((a, i) => a.shown
-        ? `<div class="fd-slot on"><span class="fd-a" data-fit="440">${esc(a.a)}</span><span class="fd-p">${esc(a.p)}</span></div>`
+        ? `<div class="fd-slot on"><span class="fd-a" data-fit="440">${esc(a.a)}</span><span class="fd-p">${esc(a.pd ?? a.p)}</span></div>`
         : `<div class="fd-slot"><span class="fd-n">${i + 1}</span></div>`).join('');
       const side = (t, act) => t ? `<div class="fd-team ${act ? 'act' : ''}" style="--c1:${t.c1};--c2:${t.c2}"><img src="${LG(t.id)}" alt=""><span>${esc(t.label || t.nick)}</span><b>${esc(t.score ?? 0)}</b></div>` : '<div class="fd-team empty"></div>';
-      return `<div class="feud"><div class="fd-top">${side(v.a, v.turn === 0)}<div class="fd-bank"><span>BANK</span><b>${esc(v.bank)}</b></div>${side(v.b, v.turn === 1)}</div>
+      const strip = v.tally ? `<div class="fd-strip" style="grid-template-columns:repeat(${v.tally.length},1fr)">${v.tally.map(t => `<div class="fd-tt ${t.act ? 'act' : ''} ${t.out ? 'dead' : ''}" style="--c1:${TEAM[t.id] ? TEAM[t.id].c1 : NAVY}"><img src="${LG(t.id)}" alt=""><b>${t.r}</b><i>${'X'.repeat(Math.min(3, t.x))}</i></div>`).join('')}</div>` : '';
+      const top = v.mode === 'all'
+        ? `<div class="fd-top">${side(v.on, true)}<div class="fd-bank"><span>FOUND</span><b>${esc(v.found)}</b></div><div class="fd-team empty"></div></div>`
+        : `<div class="fd-top">${side(v.a, v.turn === 0)}<div class="fd-bank"><span>BANK</span><b>${esc(v.bank)}</b></div>${side(v.b, v.turn === 1)}</div>`;
+      return `<div class="feud">${top}
         ${v.q ? `<div class="fd-q" data-fit="1160">${esc(v.q)}</div>` : ''}
-        <div class="fd-grid" style="grid-template-rows:repeat(${rows},78px)">${slots}</div>
+        <div class="fd-grid" style="grid-template-rows:repeat(${rows},78px)">${slots}</div>${strip}
         ${v.x ? `<div class="fd-x" data-x="${v.xKey}">${'<i>X</i>'.repeat(v.x)}</div>` : ''}</div>`;
     }
     // --- football recall ---
