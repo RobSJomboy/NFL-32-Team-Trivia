@@ -123,7 +123,7 @@
   <div class="tb-brand"><img src="logos/JMF.png" alt=""><div class="ttl">NFL 32 Team Trivia</div></div>
   <div class="tb-group">
     <span class="tb-lab">Game</span>
-    <select id="gameSel"><option value="pp">Pinpoint</option><option value="dr">Stat Draft</option><option value="tt">Triple Threat</option><option value="fd">Family Feud</option><option value="rr">Roster Roulette</option><option value="rc">Football Recall</option><option value="setup">Teams &amp; setup</option></select>
+    <select id="gameSel"><option value="pp">Pinpoint</option><option value="qb">Stat Draft</option><option value="tt">Triple Threat</option><option value="fd">Family Feud</option><option value="rr">Roster Roulette</option><option value="rc">Football Recall</option><option value="setup">Teams &amp; setup</option></select>
     <button id="showBtn" class="tb-show" title="Put this game on screen">SHOW</button>
     <button id="killBtn" class="tb-kill" title="Take everything off the screen (F9)">CLEAR ALL</button>
   </div>
@@ -224,6 +224,26 @@
     </div>
 
     <!-- ===================== TRIPLE THREAT ===================== -->
+    <div class="pane" data-pane="qb">
+      <div class="card"><div class="row" style="justify-content:space-between"><div><div class="mut">Stat Draft</div><div class="big-q">Most passing TDs in a single season</div></div>
+        <div class="row"><label>Eliminate the lowest <input id="qbCut" type="number" min="0" max="31"></label><button id="qbOrder">Order lineup by Pinpoint</button><button id="qbRestart" class="no">Restart round</button></div></div>
+        <div class="mut" id="qbFieldNote" style="margin-top:4px"></div></div>
+      <div class="grid2">
+        <div>
+          <div class="onclock" id="qbClock"></div>
+          <div class="card"><h3>Their pick</h3>
+            <input class="srch" id="qbSearch" placeholder="Type the QB (add the year if they said it: Manning 2013)">
+            <div class="sugg" id="qbSugg"></div>
+            <div class="row" style="margin-top:8px"><b id="qbPlayer" class="ans" style="font-size:24px"></b><select id="qbYear" style="min-width:220px"></select><input id="qbYearTxt" type="number" placeholder="or type year" style="width:110px"></div>
+            <div class="row" style="margin-top:8px"><button class="go" id="qbLock">Lock pick <span class="kbd">Enter</span></button><button class="pri" id="qbReveal">Reveal TDs <span class="kbd">Space</span></button><button id="qbClear">Clear this team's pick</button></div>
+            <div id="qbInfo" class="mut" style="margin-top:8px"></div></div>
+          <div class="card"><h3>Standings</h3><div id="qbStand"></div>
+            <div class="row" style="margin-top:8px"><button id="qbLockRound" class="no">Lock round: mark eliminated teams out</button></div></div>
+        </div>
+        <div class="card"><h3>Best single seasons (reference)</h3><div class="mut">Season lines checked against ESPN; click a row to use it.</div><div class="list" id="qbRef" style="max-height:780px;margin-top:6px"></div></div>
+      </div>
+    </div>
+
     <div class="pane" data-pane="tt">
       <div class="grid2">
         <div>
@@ -390,6 +410,7 @@ const DR_DEFAULT = [
 const fresh = () => ({
   room: 't32', lays: {}, bug: true, tab: 'pp', tk: 'off', live: false,
   order: TEAMS.map(t => t.id), teams: Object.fromEntries(TEAMS.map(t => [t.id, { rep: '', label: '', out: false }])),
+  qb: { field: null, cut: 8, picks: {}, active: null, cur: null, elimShown: [] },
   pp: { list: null, picks: {}, keep: 16, active: null, cur: null, autoElim: true, popSec: 4, onclock: false, elimShown: [] },
   dr: { slots: JSON.parse(JSON.stringify(DR_DEFAULT)), slot: 0, active: null, picks: {}, unique: true, air: 'stat', cur: null },
   tt: { stats: ['pass_yds','pass_td','pass_int','rush_yds','rush_td','receptions','rec_yds','rec_td'], y0: 2000, y1: 2025, n0: 1, n1: 30, pen: 30, spin: null, active: null, cur: null, totals: {}, picks: [], air: 'reels' },
@@ -401,6 +422,7 @@ const fresh = () => ({
 let G;
 try { G = Object.assign(fresh(), JSON.parse(localStorage.getItem(LSK) || 'null') || {}); } catch { G = fresh(); }
 if (!G.lays) G.lays = {};
+if (!G.qb) G.qb = { field: null, cut: 8, picks: {}, active: null, cur: null, elimShown: [] };
 if (G.lay) { G.lays.pp = { mode: 'bl', x: G.lay.x || 0, y: -(G.lay.b || 0), s: G.lay.s || 100 }; delete G.lay; }
 for (const t of TEAMS) if (!G.teams[t.id]) G.teams[t.id] = { rep: '', label: '', out: false };
 const undoStack = [];
@@ -411,7 +433,7 @@ let pop = null; const popQ = []; let popT = null;
 // ---------------- helpers ----------------
 const LAY_DEF = g => ({ mode: g === 'pp' ? 'bl' : 'c', x: 0, y: 0, s: 100 });
 const curLay = () => { const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab; return G.lays[g] || (G.lays[g] = LAY_DEF(g)); };
-const GAME_NAME = { pp: 'Pinpoint', dr: 'Stat Draft', tt: 'Triple Threat', fd: 'Family Feud', rr: 'Roster Roulette', rc: 'Football Recall' };
+const GAME_NAME = { pp: 'Pinpoint', qb: 'Stat Draft', dr: 'Stat Draft (cheat sheet)', tt: 'Triple Threat', fd: 'Family Feud', rr: 'Roster Roulette', rc: 'Football Recall' };
 const nick = id => (G.teams[id] && G.teams[id].label) || TEAM[id].nick;
 const topLine = id => { const t = TEAM[id], r = G.teams[id].rep; return `${t.city} ${nick(id)}` + (r ? '  /  ' + r : ''); };
 const alive = () => G.order.filter(id => !G.teams[id].out);
@@ -564,7 +586,7 @@ $('ppFilter').oninput = renderPPList;
 $('ppLock').onclick = () => {
   const st = ppStatus(); const outs = G.order.filter(id => st[id].tone === 'out');
   if (!confirm(`Mark ${outs.length} team${outs.length === 1 ? '' : 's'} as out for the rest of the show?`)) return;
-  snap(); outs.forEach(id => G.teams[id].out = true); log(`Round 1 locked: ${outs.length} out`); renderAll();
+  snap(); outs.forEach(id => G.teams[id].out = true); orderByPinpoint(); G.qb.field = null; G.qb.active = alive()[0]; log(`Round 1 locked: ${outs.length} out; lineup ordered best to worst`); renderAll();
 };
 function ppSuggest() {
   const q = $('ppSearch').value, box = $('ppSugg'); if (!G.pp.list) return;
@@ -738,6 +760,123 @@ function drView(v) {
     v.hdr = { round: 'Stat Draft', text: `${s.pos}: ${s.label}` };
     v.lt = { key: `dr-${team}-${si}-${p.id}`, kind: 'pick', team, top: topLine(team), main: p.name, sub: `Board total: ${drTotal(team)}`, right: { big: String(p.n), small: p.n === 1 ? 'Season' : 'Seasons', tone: 'ok' } };
   }
+}
+
+// ================= STAT DRAFT: most passing TDs in one season =================
+const PTD = T32.IDX.PTD;
+const qbField = () => G.qb.field || alive();
+const qbScore = id => { const p = G.qb.picks[id]; return p && p.rev ? p.td : null; };
+function qbStatus() {
+  const ids = qbField(), keep = Math.max(0, ids.length - (G.qb.cut || 0)), st = {};
+  const scored = ids.filter(id => qbScore(id) != null), pending = ids.length - scored.length;
+  for (const id of ids) {
+    const s = qbScore(id);
+    if (s == null) { st[id] = { tone: 'wait' }; continue; }
+    const better = scored.filter(o => qbScore(o) > s).length;
+    if (better >= keep) st[id] = { tone: 'out', place: better + 1 };
+    else st[id] = { tone: better + pending < keep ? 'safe' : 'in', place: better + 1 };
+  }
+  return st;
+}
+let QB_REF = null;
+function qbRef() {
+  if (QB_REF) return QB_REF;
+  const rows = [];
+  for (const [id, L] of SEASONS) for (const s of L) if (s.v[PTD] >= 30) rows.push({ id, name: DS.players[id].n, y: s.y, td: s.v[PTD], teams: s.teams, ok: s.ok, fixed: Object.keys(s.fix).length > 0 });
+  return QB_REF = rows.sort((a, b) => b.td - a.td || a.y - b.y);
+}
+let qbLook = null;
+function qbSeasons(id) { return (SEASONS.get(id) || []).filter(s => s.v[T32.IDX.ATT] > 0); }
+function qbChoose(id, year) {
+  const p = PLAYERS.find(x => x.id === id); if (!p) return;
+  qbLook = { id, name: p.n, pos: p.pos };
+  const L = qbSeasons(id);
+  $('qbPlayer').textContent = p.n + (p.pos && p.pos !== 'QB' ? ` (${p.pos})` : '');
+  $('qbYear').innerHTML = L.length ? L.slice().reverse().map(s => `<option value="${s.y}">${s.y} - ${esc(s.teams.join('/'))} - ${s.v[PTD]} TD</option>`).join('') : '<option value="">no passing seasons on file</option>';
+  if (year) { $('qbYear').value = String(year); $('qbYearTxt').value = year; } else { $('qbYearTxt').value = ''; const best = L.slice().sort((a, b) => b.v[PTD] - a.v[PTD])[0]; if (best) $('qbYear').value = best.y; }
+  $('qbSearch').value = ''; $('qbSugg').innerHTML = ''; $('qbLock').focus();
+}
+function qbLockPick() {
+  const team = G.qb.active; if (!team) return flash('Click a team on the left first.', 'warn');
+  if (!qbLook) return flash('Type the player first.', 'warn');
+  const year = +($('qbYearTxt').value || $('qbYear').value); if (!year) return flash('Pick or type the year.', 'warn');
+  const key = qbLook.id + '|' + year;
+  const takenBy = Object.entries(G.qb.picks).find(([t, p]) => t !== team && p.id + '|' + p.y === key);
+  if (takenBy) return flash(`${qbLook.name} ${year} is already taken by the ${TEAM[takenBy[0]].nick}.`, 'warn');
+  const s = (SEASONS.get(qbLook.id) || []).find(x => x.y === year);
+  snap();
+  if (!G.qb.field) G.qb.field = alive();
+  G.qb.picks[team] = { id: qbLook.id, name: qbLook.name, y: year, td: s ? s.v[PTD] : 0, none: !s || !s.v[T32.IDX.ATT], teams: s ? s.teams : [], ok: !!(s && s.ok), fixed: !!(s && Object.keys(s.fix).length), rev: false };
+  G.qb.cur = team; G.air.main = true; log(`${TEAM[team].nick} pick: ${qbLook.name} ${year}`);
+  qbLook = null; $('qbPlayer').textContent = ''; $('qbYear').innerHTML = ''; $('qbYearTxt').value = '';
+  renderAll(); $('qbSearch').focus();
+}
+function qbReveal() {
+  const id = G.qb.cur, p = id && G.qb.picks[id]; if (!p || p.rev) return;
+  snap(); const before = qbStatus(); p.rev = true; const after = qbStatus();
+  if (G.pp.autoElim) for (const t of qbField()) if (after[t].tone === 'out' && before[t].tone !== 'out' && !G.qb.elimShown.includes(t)) { G.qb.elimShown.push(t); queuePop(t, 'Eliminated'); }
+  const ids = qbField(), i = ids.indexOf(id);
+  for (let k = 1; k <= ids.length; k++) { const n = ids[(i + k) % ids.length]; if (!G.qb.picks[n]) { G.qb.active = n; break; } }
+  renderAll();
+}
+function qbSuggest() {
+  const raw = $('qbSearch').value, m = raw.match(/^(.*?)[\s,']*(\d{4})\s*$/), q = m ? m[1] : raw;
+  const ps = searchPlayers(q, 8, p => p.L.some(s => s.v[T32.IDX.ATT] > 0));
+  $('qbSugg').innerHTML = ps.map((p, i) => `<div data-id="${p.id}" data-y="${m ? m[2] : ''}" class="${i ? '' : 'hi'}"><span>${esc(p.n)} <span class="mut">${p.pos} ${yrs(p)}</span></span><span class="mut">best ${Math.max(...qbSeasons(p.id).map(s => s.v[PTD]), 0)} TD${m ? ' - ' + m[2] : ''}</span></div>`).join('');
+}
+function orderByPinpoint() {
+  const sc = id => { const p = G.pp.picks[id]; return p && p.rev ? (p.bust ? 0 : p.rank) : -1; };
+  const idx = new Map(G.order.map((id, i) => [id, i]));
+  const by = (a, b) => sc(b) - sc(a) || idx.get(a) - idx.get(b);
+  G.order = G.order.filter(id => !G.teams[id].out).sort(by).concat(G.order.filter(id => G.teams[id].out).sort(by));
+}
+$('qbSearch').oninput = qbSuggest;
+$('qbSearch').onkeydown = e => { if (e.key === 'Enter') { const d = $('qbSugg').querySelector('.hi'); if (d) qbChoose(d.dataset.id, +d.dataset.y || null); else if (qbLook) qbLockPick(); } };
+$('qbSugg').onclick = e => { const d = e.target.closest('[data-id]'); if (d) qbChoose(d.dataset.id, +d.dataset.y || null); };
+$('qbYear').onchange = () => { $('qbYearTxt').value = ''; };
+$('qbYearTxt').onkeydown = e => { if (e.key === 'Enter') qbLockPick(); };
+$('qbLock').onclick = qbLockPick;
+$('qbReveal').onclick = qbReveal;
+$('qbClear').onclick = () => { const id = G.qb.active; if (!G.qb.picks[id]) return; snap(); delete G.qb.picks[id]; G.qb.elimShown = G.qb.elimShown.filter(t => qbStatus()[t] && qbStatus()[t].tone === 'out'); if (G.qb.cur === id) G.qb.cur = null; renderAll(); };
+$('qbCut').onchange = e => { snap(); G.qb.cut = Math.max(0, +e.target.value || 0); renderAll(); };
+$('qbOrder').onclick = () => { snap(); orderByPinpoint(); if (!Object.keys(G.qb.picks).length) { G.qb.field = alive(); G.qb.active = G.qb.field[0]; } log('Lineup ordered by Pinpoint result'); renderAll(); };
+$('qbRestart').onclick = () => { if (!confirm('Clear every Stat Draft pick and start the round over with the teams still alive?')) return; snap(); G.qb.picks = {}; G.qb.cur = null; G.qb.elimShown = []; G.qb.field = alive(); G.qb.active = G.qb.field[0]; renderAll(); };
+$('qbLockRound').onclick = () => { const st = qbStatus(), outs = qbField().filter(id => st[id].tone === 'out'); if (!confirm(`Mark ${outs.length} team${outs.length === 1 ? '' : 's'} as out?`)) return; snap(); outs.forEach(id => G.teams[id].out = true); log(`Stat Draft locked: ${outs.length} out`); renderAll(); };
+$('qbRef').onclick = e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-id]'); if (tr) qbChoose(tr.dataset.id, +tr.dataset.y); };
+function renderQB() {
+  if (!G.qb.field && !Object.keys(G.qb.picks).length && !G.qb.active) G.qb.active = alive()[0];
+  $('qbCut').value = G.qb.cut;
+  const F = qbField(), keep = Math.max(0, F.length - G.qb.cut);
+  $('qbFieldNote').textContent = `${F.length} teams in this round - the lowest ${G.qb.cut} are eliminated, ${keep} move on. Ties at the cut line both stay.`;
+  const a = G.qb.active;
+  $('qbClock').innerHTML = a ? `<img src="${T32.logo(a)}"><div><div class="t">${esc(TEAM[a].city + ' ' + nick(a))}</div><div class="s">${G.qb.picks[a] ? 'already picked: ' + esc(G.qb.picks[a].name + ' ' + G.qb.picks[a].y) : 'on the clock'}${G.teams[a].rep ? ' / ' + esc(G.teams[a].rep) : ''}</div></div>` : '<div class="t">Click a team</div>';
+  const c = G.qb.cur && G.qb.picks[G.qb.cur];
+  $('qbReveal').disabled = !c || c.rev;
+  $('qbInfo').innerHTML = c ? `Last pick: <b>${esc(TEAM[G.qb.cur].nick)}</b> - ${esc(c.name)} ${c.y}: <b>${c.td} TD</b> ${c.none ? '<span class="bad">(no passing that season)</span>' : `(${esc(c.teams.join('/'))}; ${c.fixed ? 'corrected to ESPN' : c.ok ? 'ESPN-verified' : '<span class="warn">single source</span>'})`} ${c.rev ? '<span class="ok">revealed</span>' : '<span class="warn">hidden</span>'} - <a href="${T32.pfrUrl(c.id)}" target="_blank">PFR page</a>` : '';
+  const st = qbStatus(), sc = id => qbScore(id) ?? -1;
+  $('qbStand').innerHTML = '<table class="tbl">' + F.slice().sort((x, y) => sc(y) - sc(x)).map(id => { const p = G.qb.picks[id], s2 = st[id];
+    return `<tr class="clk" data-t="${id}"><td>${tLogo(id)} ${esc(TEAM[id].nick)}</td><td>${p ? esc(p.name + ' ' + p.y) : '<span class="mut">-</span>'}</td><td>${p ? (p.rev ? '<b>' + p.td + '</b>' : '<span class="warn">hidden</span>') : ''}</td><td><span class="st ${s2.tone}">${s2.tone === 'wait' ? (p ? 'not revealed' : 'to pick') : s2.tone}</span></td></tr>`; }).join('') + '</table>';
+  const taken = new Map(Object.entries(G.qb.picks).map(([t, p]) => [p.id + '|' + p.y, t]));
+  $('qbRef').innerHTML = '<table class="tbl"><tr><th>TD</th><th>Player</th><th>Year</th><th>Tm</th><th></th></tr>' + qbRef().slice(0, 150).map(r => { const t = taken.get(r.id + '|' + r.y);
+    return `<tr class="clk ${t ? 'taken' : ''}" data-id="${r.id}" data-y="${r.y}"><td><b>${r.td}</b></td><td class="nm">${esc(r.name)}${r.fixed ? ' <span class="pill" title="corrected to ESPN">fixed</span>' : r.ok ? '' : ' <span class="pill u">1 source</span>'}</td><td>${r.y}</td><td class="mut">${esc(r.teams.join('/'))}</td><td>${t ? tLogo(t) : ''} <a href="${T32.pfrUrl(r.id)}" target="_blank">PFR</a></td></tr>`; }).join('') + '</table>';
+}
+$('qbStand').onclick = e => { const tr = e.target.closest('[data-t]'); if (tr) setActive(tr.dataset.t); };
+function qbView(v) {
+  v.hdr = { round: 'Stat Draft', text: 'Most passing TDs in a single season' };
+  if (!G.air.main) return;
+  const id = G.qb.cur, p = id && G.qb.picks[id]; if (!p) return;
+  const st = qbStatus()[id] || {};
+  let sub = `${p.y} ${p.teams.length ? p.teams.map(t => TEAM[t] ? TEAM[t].nick : t).join(' / ') : ''}`.trim();
+  if (p.rev && st.place) sub += '   /   ' + (st.tone === 'out' ? 'Eliminated' : st.tone === 'safe' ? `Safe - ${ord(st.place)} place` : `${ord(st.place)} place for now`);
+  const right = !p.rev ? { big: '?', small: 'Pass TD', tone: 'hidden' } : { big: String(p.td), small: 'Pass TD', tone: p.none || !p.td ? 'bad' : 'ok' };
+  v.lt = { key: `qb-${id}-${p.id}-${p.y}`, kind: 'pick', team: id, top: topLine(id), main: p.name, sub, right };
+}
+function qbTicker() {
+  const st = qbStatus(), sc = id => qbScore(id) ?? -1, F = qbField();
+  const item = id => { const p = G.qb.picks[id]; return { team: id, tone: st[id].tone === 'safe' ? 'safe' : st[id].tone === 'in' ? 'bubble' : st[id].tone, who: p && p.rev ? `${p.name} '${String(p.y).slice(2)}` : '', txt: p && p.rev ? p.td + ' TD' : '-' }; };
+  if (G.tk === 'out') return { title: 'Eliminated', tone: 'out', items: F.filter(id => st[id].tone === 'out').sort((a, b) => sc(b) - sc(a)).map(item) };
+  if (G.tk === 'safe') return { title: 'Safe', tone: 'safe', items: F.filter(id => st[id].tone === 'safe' || st[id].tone === 'in').sort((a, b) => sc(b) - sc(a)).map(item) };
+  return { title: 'Standings', tone: 'safe', items: F.slice().sort((a, b) => sc(b) - sc(a)).map(item) };
 }
 
 // ================= TRIPLE THREAT =================
@@ -1023,11 +1162,12 @@ $('importFile').onchange = async e => { const f = e.target.files[0]; if (!f) ret
 $('wipe').onclick = () => { if (!confirm('Start over? This clears every round (you can still Undo).')) return; snap(); const room = G.room, lays = G.lays; G = fresh(); G.room = room; G.lays = lays; BEST = null; renderAll(); };
 
 // ================= lineup (left) =================
-const activeKey = () => ({ pp: 'pp', dr: 'dr', tt: 'tt', rr: 'rr' })[G.tab];
+const activeKey = () => ({ pp: 'pp', qb: 'qb', dr: 'dr', tt: 'tt', rr: 'rr' })[G.tab];
 function activeTeam() { const k = activeKey(); return k ? G[k].active : null; }
 function setActive(id) { const k = activeKey(); if (!k) return; G[k].active = id; if (k === 'pp') G.pp.onclock = false; renderAll(); }
 function leftBadge(id) {
   if (G.tab === 'pp' && G.pp.list) { const s = ppStatus()[id], p = G.pp.picks[id]; if (!p) return '<span class="st wait">-</span>'; return `<span class="st ${s.tone === 'wait' ? 'wait' : s.tone}">${p.rev ? (p.bust ? 'X' : '#' + p.dr) : '?'}</span>`; }
+  if (G.tab === 'qb') { const p = G.qb.picks[id], s = qbStatus()[id]; if (!s) return G.teams[id].out ? '<span class="st out">out</span>' : ''; if (!p) return '<span class="st wait">-</span>'; return `<span class="st ${s.tone}">${p.rev ? p.td : '?'}</span>`; }
   if (G.tab === 'dr') return `<span class="st in">${drTotal(id)}</span>`;
   if (G.tab === 'tt') return `<span class="st in">${G.tt.totals[id] || 0}</span>`;
   if (G.tab === 'rr') { const s = G.rr.scores[id]; return `<span class="st in">${s ? s.r : 0}</span>`; }
@@ -1035,9 +1175,9 @@ function leftBadge(id) {
 }
 function renderLeft() {
   const act = activeTeam();
-  const ids = G.tab === 'pp' ? G.order : G.order.filter(id => !G.teams[id].out).concat(G.order.filter(id => G.teams[id].out));
+  const ids = G.tab === 'pp' || G.tab === 'qb' ? G.order : G.order.filter(id => !G.teams[id].out).concat(G.order.filter(id => G.teams[id].out));
   $('leftSub').textContent = `${alive().length} of 32 still in`;
-  $('teamList').innerHTML = ids.map((id, i) => { const t = TEAM[id], out = G.tab === 'pp' ? (G.pp.list && ppStatus()[id].tone === 'out') : G.teams[id].out;
+  $('teamList').innerHTML = ids.map((id, i) => { const t = TEAM[id], out = G.tab === 'pp' ? (G.pp.list && ppStatus()[id].tone === 'out') : G.tab === 'qb' ? (G.teams[id].out || (qbStatus()[id] || {}).tone === 'out') : G.teams[id].out;
     return `<div class="tm ${id === act ? 'act' : ''} ${out ? 'out' : ''}" draggable="true" data-t="${id}" style="--c1:${t.c1}"><span class="ix">${i + 1}</span><img src="${T32.logo(id)}" alt=""><span class="n">${esc(t.nick)}${G.teams[id].rep ? `<span class="r">${esc(G.teams[id].rep)}</span>` : ''}</span>${leftBadge(id)}</div>`; }).join('');
 }
 $('teamList').onclick = e => { const d = e.target.closest('[data-t]'); if (d) setActive(d.dataset.t); };
@@ -1061,10 +1201,11 @@ function scoreTicker() {
 function buildView() {
   const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab;
   const v = { lay: curLay() };
-  ({ pp: ppView, dr: drView, tt: ttView, fd: fdView, rr: rrView, rc: rcView })[g]?.(v);
+  ({ pp: ppView, qb: qbView, dr: drView, tt: ttView, fd: fdView, rr: rrView, rc: rcView })[g]?.(v);
   if (G.bug && GAME_NAME[g]) v.bug = { text: GAME_NAME[g] };
   if (G.tk !== 'off') {
-    if (G.tab === 'pp' && G.pp.list && G.tk !== 'scores') v.ticker = ppTicker();
+    if (g === 'pp' && G.pp.list && G.tk !== 'scores') v.ticker = ppTicker();
+    else if (g === 'qb') v.ticker = qbTicker();
     else if (G.tk === 'scores') v.ticker = scoreTicker();
     else if (G.tk === 'out') v.ticker = { title: 'Eliminated', tone: 'out', items: G.order.filter(id => G.teams[id].out).map(id => ({ team: id, tone: 'out' })) };
     else v.ticker = { title: G.tk === 'safe' ? 'Still alive' : 'The field', tone: 'safe', items: (G.tk === 'safe' ? alive() : G.order).map(id => ({ team: id, tone: G.teams[id].out ? 'out' : 'safe' })) };
@@ -1098,7 +1239,7 @@ $('tkMode').onchange = e => { G.tk = e.target.value; renderAll(); };
 $('layMode').onchange = e => { const L = curLay(); L.mode = e.target.value; L.x = 0; L.y = 0; renderAll(); };
 $('layReset').onclick = () => { const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab; G.lays[g] = LAY_DEF(g); renderAll(); };
 $('bugOn').onchange = e => { G.bug = e.target.checked; renderAll(); };
-$('gameSel').onchange = e => { const prev = G.tab === 'setup' ? G.lastGame : G.tab; if (G.tab !== 'setup') G.lastGame = G.tab; G.tab = e.target.value; if (G.tab !== 'setup') G.lastGame = G.tab; if (G.tab !== 'setup' && G.tab !== prev) G.live = false; G.air.main = true; renderAll(); if (G.tab === 'dr' && !BEST) setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 30); };
+$('gameSel').onchange = e => { const prev = G.tab === 'setup' ? G.lastGame : G.tab; if (G.tab !== 'setup') G.lastGame = G.tab; G.tab = e.target.value; if (G.tab !== 'setup') G.lastGame = G.tab; if (G.tab !== 'setup' && G.tab !== prev) { G.live = false; popQ.length = 0; clearTimeout(popT); pop = null; G.tk = G.tab === 'pp' || G.tab === 'qb' ? 'all' : 'off'; const k = activeKey(); if (k && G[k]) G[k].cur = null; G.pp.onclock = false; G.dr.air = 'stat'; G.tt.air = 'reels'; G.rr.air = 'reels'; } G.air.main = true; renderAll(); if (G.tab === 'dr' && !BEST) setTimeout(() => { BEST = drBestBoard(); renderDR(); }, 30); };
 // drag the graphics around on the preview; wheel resizes
 (() => {
   const box = $('pvBox'); let d = null;
@@ -1119,8 +1260,9 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !typing) { e.preventDefault(); $('undo').click(); return; }
   if (e.key === 'F9') { e.preventDefault(); killAll(); return; }
   if (e.key === 'Escape') { G.air.main = false; renderAll(); return; }
-  if (typing && !(e.key === ' ' && G.tab === 'pp' && document.activeElement === $('ppSearch') && !$('ppSearch').value)) return;
+  if (typing && !(e.key === ' ' && ((G.tab === 'pp' && document.activeElement === $('ppSearch') && !$('ppSearch').value) || (G.tab === 'qb' && document.activeElement === $('qbSearch') && !$('qbSearch').value)))) return;
   if (e.key === ' ' && G.tab === 'pp') { e.preventDefault(); ppReveal(); }
+  else if (e.key === ' ' && G.tab === 'qb') { e.preventDefault(); qbReveal(); }
   else if (G.tab === 'fd' && (e.key === 'x' || e.key === 'X')) fdStrike();
   else if (G.tab === 'fd' && /^[1-8]$/.test(e.key)) { const b = $('fdBoard').querySelector(`[data-i="${+e.key - 1}"]`); b && b.click(); }
   else if (G.tab === 'rc' && (e.key === 'c' || e.key === 'C')) rcYes();
@@ -1137,7 +1279,7 @@ function renderAll() {
   $('posGame').textContent = GAME_NAME[gNow] || '-'; $('pvTtl').textContent = G.live ? 'On air' : 'Preview (not on screen)';
   $('clearAir').classList.toggle('on', !G.air.main);
   renderLeft();
-  ({ pp: renderPP, dr: renderDR, tt: renderTT, fd: renderFD, rr: renderRR, rc: renderRC, setup: renderSetup })[G.tab]?.();
+  ({ pp: renderPP, qb: renderQB, dr: renderDR, tt: renderTT, fd: renderFD, rr: renderRR, rc: renderRC, setup: renderSetup })[G.tab]?.();
   save(); publish();
 }
 renderAll();
