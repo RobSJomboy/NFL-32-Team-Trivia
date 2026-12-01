@@ -336,8 +336,16 @@ window.T32 = (() => {
         stack.classList.remove('ctr');
         Object.assign(stack.style, { left: (72 + x) + 'px', top: 'auto', bottom: ((tkOn ? 92 : 56) - y) + 'px', transformOrigin: '0 100%', transform: `scale(${sc})` });
       }
-      const RS = view.results;
-      swap('res', RS ? 'res:' + RS.key : null, RS ? (() => {
+      const RS = view.results, resL = L('res');
+      resL.classList.toggle('pbl', !!(RS && RS.pb));
+      if (RS && RS.pb) {
+        const P = RS.pb, prev = resL._pbSeen || new Set(), seen = new Set();
+        const rowH = (r, out) => { const k = r.team + (out ? ':o' : ':s'); seen.add(k);
+          return `<div class="pb-r ${out ? 'out' : r.lock ? 'lock' : 'in'}${prev.has(k) ? '' : ' new'}" style="--c1:${TEAM[r.team] ? TEAM[r.team].c1 : NAVY}"><img src="${LG(r.team)}" alt=""><div class="pb-w"><i>${esc(TEAM[r.team] ? TEAM[r.team].nick : r.team)}</i><b data-fit="232">${esc(r.name)}</b></div><em>${esc(r.rk)}</em></div>`; };
+        const col = (rows, out) => `<div class="pb-c"><div class="pb-h ${out ? 'out' : 'adv'}">${out ? 'Eliminated' : 'Safe'}<b>${rows.length}</b></div>${rows.length ? rows.map(r => rowH(r, out)).join('') : `<div class="pb-e">${out ? 'Nobody yet' : 'Waiting on picks'}</div>`}</div>`;
+        const html = `<div class="res pb"><div class="pb-t"><span data-fit="700">${esc(P.title)}</span><small>Top ${P.keep} move on${P.left ? ` &middot; ${P.left} still to go` : ''}</small></div><div class="pb-cols">${col(P.safe)}${col(P.out, true)}</div></div>`;
+        swap('res', 'res:pb', html); resL._pbSeen = seen;
+      } else swap('res', RS ? 'res:' + RS.key : null, RS ? (() => {
         const rows = (L, out) => `<div class="res-g ${L.length > 8 ? 'two' : ''}">${L.map(id => `<div class="res-r ${out ? 'out' : ''}" style="--c1:${TEAM[id] ? TEAM[id].c1 : NAVY}"><img src="${LG(id)}" alt=""><span>${esc(TEAM[id] ? TEAM[id].nick : id)}</span></div>`).join('')}</div>`;
         return `<div class="res"><div class="res-t">${esc(RS.title)}</div>${RS.adv.length ? `<div class="res-h adv">${esc(RS.advWord || 'Advanced')}<b>${RS.adv.length}</b></div>${rows(RS.adv)}` : ''}${RS.out.length ? `<div class="res-h out">Eliminated<b>${RS.out.length}</b></div>${rows(RS.out, true)}` : ''}</div>`;
       })() : '');

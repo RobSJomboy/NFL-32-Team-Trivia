@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Graduate&display=block" rel="stylesheet">
-<link rel="stylesheet" href="t32.css?v=20261130162250">
+<link rel="stylesheet" href="t32.css?v=20261201150853">
 <style>
   :root { --navy:#0b3f78; --navy2:#082d57; --sky:#19b2ec; --bg:#e9ebee; --card:#fff; --line:#cfd5dc; --ink:#14202c; --mut:#66727f; --ok:#1d8a4a; --bad:#c8242c; --warn:#b7791f; }
   * { box-sizing:border-box; }
@@ -394,7 +394,7 @@
 <script src="feud.js"></script>
 <script src="keys.js"></script>
 <script src="showdata.js" onerror="void 0"></script>
-<script src="t32.js?v=20261130162250"></script>
+<script src="t32.js?v=20261201150853"></script>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(8,45,87,.96);color:#fff;align-items:center;justify-content:center">
   <div style="background:#fff;color:#14202c;padding:26px 30px;border-top:6px solid #19b2ec;width:440px">
     <div style="display:flex;align-items:center;gap:12px"><img src="logos/JMF.png" style="width:54px;height:54px" alt=""><div style="font:800 26px/1 'Barlow Condensed';text-transform:uppercase">Show answer keys</div></div>
@@ -1380,6 +1380,15 @@ function scoreTicker() {
   return null;
 }
 const ROUND_NAME = { pp: 'Round of 32', qb: 'Round of 16', fd: 'Round of 8', rr: 'Round of 4', tt: 'Finals', rc: 'Bonus' };
+// Pinpoint pick board: SAFE on the left, ELIMINATED on the right, filled in as each pick is revealed
+function ppBoard() {
+  const st = ppStatus(), sc = id => ppScore(id) ?? -1, rk = p => p.bust ? (p.over ? '#' + String(p.over).replace(/^#/, '') : 'X') : '#' + p.dr;
+  const row = id => { const p = G.pp.picks[id]; return { team: id, name: p.name, rk: rk(p), lock: st[id].tone === 'safe', bust: !!p.bust }; };
+  const rev = G.order.filter(id => ppScore(id) != null).sort((a, b) => sc(b) - sc(a));
+  const left = G.order.filter(id => !G.pp.picks[id] || !G.pp.picks[id].rev).length;
+  return { key: 'pb', pb: { title: G.pp.list.title, keep: G.pp.keep, left,
+    safe: rev.filter(id => st[id].tone !== 'out').map(row), out: rev.filter(id => st[id].tone === 'out').map(row) } };
+}
 function roundResults(g) {
   let field = [], isOut = id => G.teams[id].out;
   if (g === 'pp') { field = G.order.slice(); const st = G.pp.list ? ppStatus() : {}; isOut = id => G.teams[id].out || (st[id] || {}).tone === 'out'; }
@@ -1402,7 +1411,8 @@ function buildView() {
     else if (G.tk === 'out') v.ticker = { title: 'Eliminated', tone: 'out', items: G.order.filter(id => G.teams[id].out).map(id => ({ team: id, tone: 'out' })) };
     else v.ticker = { title: G.tk === 'safe' ? 'Still alive' : 'The field', tone: 'safe', items: (G.tk === 'safe' ? alive() : G.order).map(id => ({ team: id, tone: G.teams[id].out ? 'out' : 'safe' })) };
   }
-  if (G.res) { const g2 = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab, r = roundResults(g2); v.results = { key: g2 + r.adv.join() + '|' + r.out.join(), title: `${ROUND_NAME[g2] || ''} results`, adv: r.adv, out: r.out, advWord: g2 === 'tt' && G.tt.fin.champ ? 'Champion' : 'Advanced' }; }
+  if (G.res && (G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab) === 'pp' && G.pp.list) v.results = ppBoard();
+  else if (G.res) { const g2 = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab, r = roundResults(g2); v.results = { key: g2 + r.adv.join() + '|' + r.out.join(), title: `${ROUND_NAME[g2] || ''} results`, adv: r.adv, out: r.out, advWord: g2 === 'tt' && G.tt.fin.champ ? 'Champion' : 'Advanced' }; }
   if (pop) v.pop = pop;
   return v;
 }
