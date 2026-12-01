@@ -334,10 +334,13 @@ window.T32 = (() => {
         Object.assign(stack.style, { left: '50%', top: '50%', bottom: 'auto', transformOrigin: '50% 50%', transform: `translate(-50%, -50%) translate(${x}px, ${y}px) scale(${sc})` });
       } else {
         stack.classList.remove('ctr');
-        Object.assign(stack.style, { left: (72 + x) + 'px', top: 'auto', bottom: ((tkOn ? 92 : 56) - y) + 'px', transformOrigin: '0 100%', transform: `scale(${sc})` });
+        Object.assign(stack.style, { left: (72 + x) + 'px', top: 'auto', bottom: (92 - y) + 'px', transformOrigin: '0 100%', transform: `scale(${sc})` });
       }
       const RS = view.results, resL = L('res');
       resL.classList.toggle('pbl', !!(RS && RS.pb));
+      { const RL = view.resLay || {}, rs = (+RL.s || 100) / 100, pb = !!(RS && RS.pb);
+        resL.style.transformOrigin = pb ? '100% 0' : '100% 50%';
+        resL.style.transform = `translate(${+RL.x || 0}px, ${+RL.y || 0}px)${pb ? '' : ' translateY(-50%)'} scale(${rs})`; }
       if (RS && RS.pb) {
         const P = RS.pb, prev = resL._pbSeen || new Set(), seen = new Set();
         const rowH = (r, out) => { const k = r.team + (out ? ':o' : ':s'); seen.add(k);

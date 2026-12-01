@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=Graduate&display=block" rel="stylesheet">
-<link rel="stylesheet" href="t32.css?v=20261201150853">
+<link rel="stylesheet" href="t32.css?v=20261201151538">
 <style>
   :root { --navy:#0b3f78; --navy2:#082d57; --sky:#19b2ec; --bg:#e9ebee; --card:#fff; --line:#cfd5dc; --ink:#14202c; --mut:#66727f; --ok:#1d8a4a; --bad:#c8242c; --warn:#b7791f; }
   * { box-sizing:border-box; }
@@ -381,6 +381,12 @@
         <label>x <input id="layX" type="number" step="10"></label><label>y <input id="layY" type="number" step="10"></label><label>size % <input id="layS" type="number" step="5"></label>
         <button id="layReset">Reset spot</button>
       </div>
+      <div class="row" style="margin-top:8px">
+        <b style="min-width:92px">Results board</b>
+        <label>x <input id="resX" type="number" step="10"></label><label>y <input id="resY" type="number" step="10"></label><label>size % <input id="resS" type="number" step="5"></label>
+        <button id="resReset">Reset results</button>
+      </div>
+      <div class="mut" style="margin-top:4px">Drag or scroll on the results board in the preview to move or size just the board.</div>
       <label class="row" style="margin-top:8px"><input type="checkbox" id="bugOn"> Game name in the top-left corner</label>
     </div>
     <div id="log"></div>
@@ -394,7 +400,7 @@
 <script src="feud.js"></script>
 <script src="keys.js"></script>
 <script src="showdata.js" onerror="void 0"></script>
-<script src="t32.js?v=20261201150853"></script>
+<script src="t32.js?v=20261201151538"></script>
 <div id="lock" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(8,45,87,.96);color:#fff;align-items:center;justify-content:center">
   <div style="background:#fff;color:#14202c;padding:26px 30px;border-top:6px solid #19b2ec;width:440px">
     <div style="display:flex;align-items:center;gap:12px"><img src="logos/JMF.png" style="width:54px;height:54px" alt=""><div style="font:800 26px/1 'Barlow Condensed';text-transform:uppercase">Show answer keys</div></div>
@@ -499,6 +505,8 @@ let pop = null; const popQ = []; let popT = null;
 
 // ---------------- helpers ----------------
 const LAY_DEF = g => ({ mode: g === 'pp' ? 'bl' : 'c', x: 0, y: 0, s: 100 });
+const RES_DEF = () => ({ x: 0, y: 0, s: 100 });
+const curRes = () => { const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab; G.resLays = G.resLays || {}; return G.resLays[g] || (G.resLays[g] = RES_DEF()); };
 const curLay = () => { const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab; return G.lays[g] || (G.lays[g] = LAY_DEF(g)); };
 const GAME_NAME = { pp: 'Pinpoint', qb: 'Stat Draft', dr: 'Stat Draft (cheat sheet)', tt: 'Triple Threat', fd: 'Family Feud', rr: 'Roster Roulette', rc: 'Football Recall' };
 const nick = id => (G.teams[id] && G.teams[id].label) || TEAM[id].nick;
@@ -525,6 +533,7 @@ function ppStatus() {
   for (const id of ids) {
     const s = ppScore(id);
     if (s == null) { st[id] = { tone: 'wait' }; continue; }
+    if (G.pp.picks[id].bust) { st[id] = { tone: 'out', place: null, bust: true }; continue; } // not in the top 100: out on the spot
     const better = scored.filter(o => ppScore(o) > s).length;
     if (better >= keep) { st[id] = { tone: 'out', place: better + 1 }; continue; }
     const rowsAbove = ppRows().filter(r => r.rank > s && !revealedRanks.has(r.rank)).length;
@@ -581,7 +590,7 @@ function ppView(v) {
     right = { big: '#' + p.dr, small: pin ? 'Pinpoint!' : 'Of ' + L.size, tone: pin ? 'gold' : 'ok' };
     sub = `${fmt(p.fix ?? p.val)} ${L.unit || ''}`.trim();
   }
-  if (p.rev && st.place) sub += (sub ? '   /   ' : '') + (st.tone === 'out' ? 'Eliminated' : st.tone === 'safe' ? `Safe - ${ord(st.place)} place` : `${ord(st.place)} place for now`);
+  if (p.rev && (st.place || st.bust)) sub += (sub ? '   /   ' : '') + (st.tone === 'out' ? 'Eliminated' : st.tone === 'safe' ? `Safe - ${ord(st.place)} place` : `${ord(st.place)} place for now`);
   v.lt = { key: 'pick-' + id + '-' + p.name, kind: 'pick', team: id, top: topLine(id), main: p.name, sub, right };
 }
 function ppTicker() {
@@ -1401,7 +1410,7 @@ function roundResults(g) {
 }
 function buildView() {
   const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab;
-  const v = { lay: curLay() };
+  const v = { lay: curLay(), resLay: curRes() };
   ({ pp: ppView, qb: qbView, dr: drView, tt: ttView, fd: fdView, rr: rrView, rc: rcView })[g]?.(v);
   if (G.bug && GAME_NAME[g]) v.bug = { text: GAME_NAME[g] };
   if (G.tk !== 'off') {
@@ -1439,6 +1448,8 @@ $('copyUrl').onclick = async () => { try { await navigator.clipboard.writeText(d
 $('openDisp').onclick = () => window.open(dispUrl() + '&bg', 't32disp', 'width=960,height=560');
 $('tkMode').onchange = e => { G.tk = e.target.value; renderAll(); };
 ['layX', 'layY', 'layS'].forEach(k => $(k).onchange = e => { curLay()[{ layX: 'x', layY: 'y', layS: 's' }[k]] = +e.target.value || (k === 'layS' ? 100 : 0); renderAll(); });
+['resX', 'resY', 'resS'].forEach(k => $(k).onchange = e => { curRes()[{ resX: 'x', resY: 'y', resS: 's' }[k]] = +e.target.value || (k === 'resS' ? 100 : 0); renderAll(); });
+$('resReset').onclick = () => { const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab; G.resLays = G.resLays || {}; G.resLays[g] = RES_DEF(); renderAll(); };
 $('layMode').onchange = e => { const L = curLay(); L.mode = e.target.value; L.x = 0; L.y = 0; renderAll(); };
 $('layReset').onclick = () => { const g = G.tab === 'setup' ? (G.lastGame || 'pp') : G.tab; G.lays[g] = LAY_DEF(g); renderAll(); };
 $('bugOn').onchange = e => { G.bug = e.target.checked; renderAll(); };
@@ -1446,11 +1457,12 @@ $('gameSel').onchange = e => { const prev = G.tab === 'setup' ? G.lastGame : G.t
 // drag the graphics around on the preview; wheel resizes
 (() => {
   const box = $('pvBox'); let d = null;
-  box.addEventListener('pointerdown', e => { if (G.tab === 'setup') return; const L = curLay(); d = { x: e.clientX, y: e.clientY, lx: L.x, ly: L.y, k: 1920 / box.clientWidth }; box.setPointerCapture(e.pointerId); box.classList.add('drag'); });
-  box.addEventListener('pointermove', e => { if (!d) return; const L = curLay(); L.x = Math.round((d.lx + (e.clientX - d.x) * d.k) / 5) * 5; L.y = Math.round((d.ly + (e.clientY - d.y) * d.k) / 5) * 5; $('layX').value = L.x; $('layY').value = L.y; publish(); });
+  const onRes = e => G.res && e.target.closest && !!e.target.closest('.t32-res');
+  box.addEventListener('pointerdown', e => { if (G.tab === 'setup') return; const res = onRes(e), L = res ? curRes() : curLay(); d = { res, x: e.clientX, y: e.clientY, lx: L.x, ly: L.y, k: 1920 / box.clientWidth }; box.setPointerCapture(e.pointerId); box.classList.add('drag'); });
+  box.addEventListener('pointermove', e => { if (!d) return; const L = d.res ? curRes() : curLay(), px = d.res ? 'res' : 'lay'; L.x = Math.round((d.lx + (e.clientX - d.x) * d.k) / 5) * 5; L.y = Math.round((d.ly + (e.clientY - d.y) * d.k) / 5) * 5; $(px + 'X').value = L.x; $(px + 'Y').value = L.y; publish(); });
   const end = () => { if (!d) return; d = null; box.classList.remove('drag'); renderAll(); };
   box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
-  box.addEventListener('wheel', e => { if (G.tab === 'setup') return; e.preventDefault(); const L = curLay(); L.s = Math.max(40, Math.min(200, (L.s || 100) + (e.deltaY < 0 ? 5 : -5))); $('layS').value = L.s; clearTimeout(box._w); publish(); box._w = setTimeout(save, 300); }, { passive: false });
+  box.addEventListener('wheel', e => { if (G.tab === 'setup') return; e.preventDefault(); const res = onRes(e), L = res ? curRes() : curLay(); L.s = Math.max(40, Math.min(200, (L.s || 100) + (e.deltaY < 0 ? 5 : -5))); $(res ? 'resS' : 'layS').value = L.s; clearTimeout(box._w); publish(); box._w = setTimeout(save, 300); }, { passive: false });
 })();
 $('showBtn').onclick = () => { if (G.tab === 'setup' && !G.lastGame) return flash('Pick a game first.', 'warn'); G.live = true; G.air.main = true; log('SHOW: ' + (GAME_NAME[G.tab === 'setup' ? G.lastGame : G.tab] || '')); renderAll(); };
 function killAll() { G.live = false; G.res = false; popQ.length = 0; clearTimeout(popT); pop = null; log('CLEAR ALL'); renderAll(); }
@@ -1476,7 +1488,7 @@ document.addEventListener('keydown', e => {
 function renderAll() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('sel', b.dataset.tab === G.tab));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('sel', p.dataset.pane === G.tab));
-  const L = curLay(); $('tkMode').value = G.tk; $('layMode').value = L.mode; $('layX').value = L.x; $('layY').value = L.y; $('layS').value = L.s; $('bugOn').checked = !!G.bug; $('gameSel').value = G.tab;
+  const L = curLay(); $('tkMode').value = G.tk; $('layMode').value = L.mode; $('layX').value = L.x; $('layY').value = L.y; $('layS').value = L.s; { const RL = curRes(); $('resX').value = RL.x; $('resY').value = RL.y; $('resS').value = RL.s; } $('bugOn').checked = !!G.bug; $('gameSel').value = G.tab;
   $('clearAir').textContent = G.air.main ? 'Hide lower third' : 'Bring lower third back';
   const gNow = G.tab === 'setup' ? G.lastGame : G.tab;
   $('showBtn').classList.toggle('live', !!G.live); $('resBtn').classList.toggle('on', !!G.res); $('showBtn').textContent = G.live ? 'ON AIR' : 'SHOW';

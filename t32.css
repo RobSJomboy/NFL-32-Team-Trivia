@@ -11,6 +11,8 @@
 .t32-stack.ctr { align-items:center; }
 .t32-stack { position:absolute; left:72px; bottom:56px; display:flex; flex-direction:column; align-items:flex-start; gap:10px; transform-origin:0 100%; }
 .t32-l:empty { display:none; }
+.t32-stack > [data-l="pop"] { position:absolute; left:0; bottom:calc(100% + 10px); }
+.t32-stack.ctr > [data-l="pop"] { left:50%; transform:translateX(-50%); }
 .t32-l > * { animation:t32in .34s cubic-bezier(.2,.8,.2,1) both; }
 .t32-l > .out { animation:t32out .3s ease-in both; }
 .t32-l > .still { animation:none; }
@@ -40,22 +42,22 @@ html.no-anim .t32-stage *, html.no-anim .t32-stage *::before { animation:none !i
 .lt-score .big { font:800 84px/.9 var(--fd); white-space:nowrap; }
 .lt-score .sm { font:400 18px/1 var(--fl); letter-spacing:.06em; margin-top:6px; text-transform:uppercase; }
 .lt-score.tone-hidden { background:var(--sky); color:var(--navy2); }
-.lt-score.tone-hidden .big { animation:t32pulse 1.4s ease-in-out infinite; }
+.lt-score.tone-hidden .big { animation:none; }
 .lt-score.tone-bad { background:var(--red); color:#fff; }
 .lt-score.tone-gold { background:#ffc72c; color:var(--ink); }
 .lt-score.tone-dim { background:#cfd6de; color:#56606b; }
 @keyframes t32pulse { 50% { opacity:.45; } }
-.lt-score:not(.tone-hidden) .big { animation:t32flip .42s cubic-bezier(.2,.8,.3,1.2) both; }
+.lt-score:not(.tone-hidden) .big { animation:t32flip .3s ease-out both; }
 @keyframes t32flip { from { transform:scaleY(0); } to { transform:none; } }
 
 /* ---- elimination / safe pop ---- */
 .pop { display:flex; align-items:center; height:84px; padding:0 36px 0 0; background-color:var(--red); }
 .pop img { width:84px; height:84px; object-fit:contain; background:var(--paper); padding:8px; box-sizing:border-box; margin-right:24px; border-right:8px solid var(--c1); }
 .pop-team { font:800 54px/1 var(--fd); text-transform:uppercase; margin-right:26px; }
-.pop-word { font:400 36px/1 var(--fl); letter-spacing:.08em; text-transform:uppercase; padding:8px 14px 6px; border:3px solid #fff; transform:rotate(-3deg); animation:t32stamp .45s .15s cubic-bezier(.3,1.6,.5,1) both; }
+.pop-word { font:400 36px/1 var(--fl); letter-spacing:.08em; text-transform:uppercase; padding:8px 14px 6px; border:3px solid #fff; transform:rotate(-3deg); animation:t32stamp .3s .15s ease-out both; }
 .pop.tone-safe { background-color:#1d8a4a; }
 .pop.tone-info { background-color:var(--navy); }
-@keyframes t32stamp { from { transform:rotate(-3deg) scale(1.7); } to { transform:rotate(-3deg) scale(1); } }
+@keyframes t32stamp { from { transform:rotate(-3deg) scale(1.25); opacity:0; } to { transform:rotate(-3deg) scale(1); } }
 
 /* ---- team chip (feud / recall) ---- */
 .chip { display:flex; align-items:center; height:100px; background:var(--c1); border-bottom:8px solid var(--c2); padding:0 20px 0 10px; gap:12px; min-width:220px; box-sizing:border-box; }
@@ -110,7 +112,7 @@ html.no-anim .t32-stage *, html.no-anim .t32-stage *::before { animation:none !i
 .fd-s4.act { border-color:#fff; box-shadow:0 0 0 3px var(--sky); }
 .fd-s4.dead { filter:grayscale(1) brightness(.55); }
 /* advanced / eliminated panel, right side */
-.t32-res { position:absolute; right:56px; top:50%; transform:translateY(-50%); }
+.t32-res { position:absolute; right:56px; top:50%; }
 .res { width:540px; background-color:var(--navy2); border-left:6px solid var(--sky); padding:18px 20px 20px; box-sizing:border-box; filter:drop-shadow(0 10px 24px rgba(0,0,0,.45)); }
 .res-t { font:800 40px/1 var(--fd); text-transform:uppercase; margin-bottom:12px; }
 .res-h { display:flex; justify-content:space-between; align-items:center; font:400 22px/1 var(--fl); letter-spacing:.06em; text-transform:uppercase; padding:8px 10px; margin:10px 0 6px; }
@@ -123,7 +125,7 @@ html.no-anim .t32-stage *, html.no-anim .t32-stage *::before { animation:none !i
 .res-r.out { filter:grayscale(1) brightness(.6); }
 .res-r.out span { text-decoration:line-through 3px var(--red); }
 /* pinpoint pick board: safe left, eliminated right */
-.t32-res.pbl { top:30px; transform:none; }
+.t32-res.pbl { top:30px; }
 .res.pb { width:760px; padding:14px 18px 18px; }
 .pb-t { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:10px; white-space:nowrap; }
 .pb-t span { font:800 36px/1 var(--fd); text-transform:uppercase; }
